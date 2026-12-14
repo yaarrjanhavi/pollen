@@ -23,12 +23,14 @@ pollen/
 ├── index.html
 ├── package.json
 ├── vite.config.js
-├── vercel.json                 # SPA rewrite so /join/CODE works on refresh
+├── vercel.json                 # SPA rewrite (keeps /api/pollen intact and routes /join/CODE)
 ├── .env.example
+├── api/
+│   └── pollen.js               # Vercel Serverless Function for Upstash Redis (zero SQL option)
 ├── public/
 │   └── favicon.svg             # Pixel cherry blossom favicon
 ├── supabase/
-│   └── schema.sql              # Tables, RLS policies, RPCs, Realtime publication
+│   └── schema.sql              # Optional Supabase SQL tables, RLS policies, RPCs, Realtime
 └── src/
     ├── App.jsx
     ├── main.jsx
@@ -39,9 +41,10 @@ pollen/
     │   ├── decorations.js      # Streak milestone keepsakes (+ guide to add decorations)
     │   └── prompts.js          # Curated daily gentle questions
     ├── lib/
-    │   ├── backend.js          # Backend facade (Supabase in prod, local multi-tab fallback if env unset)
+    │   ├── backend.js          # Auto-selects Upstash Redis (/api/pollen), Supabase, or local fallback
+    │   ├── redisBackend.js     # Client adapter for /api/pollen (Upstash Redis)
     │   ├── supabaseClient.js   # Supabase Anonymous Auth, RPCs, and Realtime subscriptions
-    │   ├── localBackend.js     # LocalStorage + BroadcastChannel fallback when env vars are unset
+    │   ├── localBackend.js     # LocalStorage + BroadcastChannel fallback when no cloud backend is set
     │   ├── sound.js            # Web Audio API synth SFX & nature ambient
     │   ├── shareCard.js        # Offscreen pixel postcard PNG generator
     │   └── time.js             # Local date, time-of-day sky, relative time formatting
@@ -57,7 +60,16 @@ pollen/
 
 ---
 
-## Supabase Setup (Free Tier)
+## Cloud Backend Option A: Upstash Redis on Vercel (Zero SQL, Recommended)
+
+1. Open your project in **Vercel** -> **Storage** (or **Integrations** / **Marketplace**) and add **Upstash Redis** (free tier).
+2. Connect it to your Pollen project. Vercel automatically sets `KV_REST_API_URL` / `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`).
+3. Go to **Deployments** -> `...` -> **Redeploy**.
+4. Pollen automatically detects `/api/pollen` and uses Upstash Redis with zero SQL tables or extra keys to copy.
+
+---
+
+## Cloud Backend Option B: Supabase Setup (Free Tier)
 
 1. Create a new project at [supabase.com](https://supabase.com).
 2. Enable **Anonymous Sign-Ins**:

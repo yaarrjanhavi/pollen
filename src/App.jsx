@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getActiveMembership } from './lib/backend';
+import { getActiveMembership, initBackend } from './lib/backend';
 import GardenView from './components/GardenView';
 import Onboarding from './components/Onboarding';
 
@@ -26,6 +26,7 @@ export default function App() {
     let cancelled = false;
     async function boot() {
       try {
+        await initBackend();
         // If visiting /join/CODE, let Onboarding check invite & auto-enter if already a member.
         if (inviteCode) {
           setBooting(false);
