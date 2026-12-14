@@ -12,6 +12,8 @@ export default function GardenLog({
   notes,
   onAddNote,
   onAnswerPrompt,
+  compact = false,
+  onOpenFullLog,
 }) {
   const [noteText, setNoteText] = useState('');
   const [promptText, setPromptText] = useState('');
@@ -20,10 +22,9 @@ export default function GardenLog({
 
   const today = getLocalDateString();
   const promptQuestion = getDailyPrompt(today);
-
   const memberNameById = Object.fromEntries(members.map((m) => [m.id, m.name]));
 
-  const gardenNotes = notes.filter((n) => n.kind === 'note').slice(0, 20);
+  const gardenNotes = notes.filter((n) => n.kind === 'note').slice(0, compact ? 3 : 20);
   const todaysPrompts = notes.filter((n) => n.kind === 'prompt' && n.prompt_date === today);
   const myPromptAnswer = todaysPrompts.find((p) => p.member_id === me.id);
   const bestStreak = Math.max(garden.best_streak || 0, garden.shared_streak || 0);
@@ -58,9 +59,90 @@ export default function GardenLog({
     }
   };
 
+  // Compact desktop floating card matching the sample HTML's top-right GARDEN LOG + TODAY'S QUESTION
+  if (compact) {
+    return (
+      <div className="floating-log-body">
+        {gardenNotes.length === 0 ? (
+          <div className="floating-note-row">
+            <div className="note-meta">No notes yet</div>
+            <p className="note-body" style={{ color: 'var(--text-muted)' }}>
+              Leave a tiny note for each other below.
+            </p>
+          </div>
+        ) : (
+          gardenNotes.map((note) => (
+            <div key={note.id} className="floating-note-row">
+              <div className="note-meta">
+                <span>
+                  {note.member_id === me.id ? 'You' : memberNameById[note.member_id] || 'Partner'} ·{' '}
+                  {formatRelativeTime(note.created_at)}
+                </span>
+              </div>
+              <p className="note-body">{note.body}</p>
+            </div>
+          ))
+        )}
+
+        {onOpenFullLog && (
+          <button type="button" className="btn-ghost view-all-log-btn" onClick={onOpenFullLog}>
+            All notes &amp; keepsakes ({notes.filter((n) => n.kind === 'note').length}/20)
+          </button>
+        )}
+
+        <div className="today-question-card">
+          <div className="pixel-label" style={{ fontSize: 12 }}>
+            TODAY&apos;S QUESTION
+          </div>
+          <p style={{ margin: '4px 0 0', fontSize: 15, color: 'var(--sand)', lineHeight: 1.3 }}>
+            {promptQuestion}
+          </p>
+
+          {todaysPrompts.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
+              {todaysPrompts.map((ans) => (
+                <div key={ans.id} style={{ fontSize: 13, color: 'var(--text-primary)' }}>
+                  <strong style={{ color: 'var(--pink)' }}>
+                    {ans.member_id === me.id ? 'You' : memberNameById[ans.member_id]}:
+                  </strong>{' '}
+                  {ans.body}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!myPromptAnswer && (
+            <form onSubmit={handlePromptSubmit} style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+              <label htmlFor="desktop-prompt-input" className="sr-only">
+                Type one line
+              </label>
+              <input
+                id="desktop-prompt-input"
+                className="pixel-input"
+                style={{ minHeight: 40, fontSize: 14, padding: '6px 10px' }}
+                type="text"
+                maxLength={100}
+                placeholder="type one line..."
+                value={promptText}
+                onChange={(e) => setPromptText(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="btn-pink"
+                style={{ minHeight: 40, padding: '6px 12px', fontSize: 13 }}
+                disabled={busyPrompt || !promptText.trim()}
+              >
+                Send
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="log-scroll">
-      {/* Daily Gentle Prompt */}
       <section className="log-section" aria-labelledby="daily-prompt-heading">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <SparkleIcon size={16} />
@@ -94,7 +176,7 @@ export default function GardenLog({
               className="pixel-input"
               type="text"
               maxLength={100}
-              placeholder="One gentle line..."
+              placeholder="type one line..."
               value={promptText}
               onChange={(e) => setPromptText(e.target.value)}
             />
@@ -109,7 +191,6 @@ export default function GardenLog({
         )}
       </section>
 
-      {/* Tiny Garden Notes (last 20) */}
       <section className="log-section" aria-labelledby="garden-notes-heading">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -118,7 +199,9 @@ export default function GardenLog({
               Garden log
             </h3>
           </div>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>Last {Math.min(20, gardenNotes.length)}/20</span>
+          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+            Last {Math.min(20, notes.filter((n) => n.kind === 'note').length)}/20
+          </span>
         </div>
 
         <form onSubmit={handleNoteSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -146,7 +229,7 @@ export default function GardenLog({
 
         {gardenNotes.length === 0 ? (
           <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>
-            No notes yet. Tap the plant or post here to pin a tiny sign.
+            No notes yet. Leave a note to pin it on your garden sign.
           </p>
         ) : (
           <ul className="notes-list">
@@ -163,7 +246,6 @@ export default function GardenLog({
         )}
       </section>
 
-      {/* Streak Milestones */}
       <section className="log-section" aria-labelledby="milestones-heading">
         <h3 id="milestones-heading" className="pixel-label" style={{ margin: 0 }}>
           Garden keepsakes
