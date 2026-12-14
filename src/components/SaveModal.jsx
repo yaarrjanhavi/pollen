@@ -86,7 +86,7 @@ export default function SaveModal({
 
         <div className="field-group">
           <span className="pixel-label">Save my garden code</span>
-          <p style={{ margin: 0, fontSize: 20, color: 'var(--burgundy-muted)' }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--burgundy-muted)' }}>
             Keep this private code somewhere safe. It lets you get back into your garden if you clear your browser.
           </p>
           <div className="code-box">{recoveryCode || 'Saved in this browser'}</div>
@@ -101,7 +101,7 @@ export default function SaveModal({
         {!hasPartner && (
           <div className="field-group">
             <span className="pixel-label">Invite your partner</span>
-            <div className="code-box" style={{ fontSize: 10 }}>
+            <div className="code-box" style={{ fontSize: 12 }}>
               {inviteUrl}
             </div>
             <button type="button" className="btn-pink" onClick={onShareInvite}>
@@ -131,11 +131,11 @@ export default function SaveModal({
           <button type="button" className="btn-ghost" onClick={onToggleWeather}>
             {weather ? `Local weather sky: ${weather.label} (Turn off)` : 'Match sky to local weather'}
           </button>
-          <p style={{ margin: 0, fontSize: 18, color: 'var(--burgundy-muted)' }}>
+          <p style={{ margin: 0, fontSize: 12, color: 'var(--burgundy-muted)' }}>
             Weather uses coarse location (~11 km) with Open-Meteo in memory only and never saves anything about you.
           </p>
           {reminderStatus && (
-            <p style={{ margin: 0, fontSize: 19, color: 'var(--burgundy-muted)' }}>{reminderStatus}</p>
+            <p style={{ margin: 0, fontSize: 12, color: 'var(--burgundy-muted)' }}>{reminderStatus}</p>
           )}
         </div>
 

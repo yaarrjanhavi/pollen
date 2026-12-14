@@ -66,7 +66,7 @@ export default function GardenLog({
         {gardenNotes.length === 0 ? (
           <div className="floating-note-row">
             <div className="note-meta">No notes yet</div>
-            <p className="note-body" style={{ color: 'var(--text-muted)' }}>
+            <p className="note-body" style={{ color: 'var(--burgundy-muted)' }}>
               Leave a tiny note for each other below.
             </p>
           </div>
@@ -91,17 +91,17 @@ export default function GardenLog({
         )}
 
         <div className="today-question-card">
-          <div className="pixel-label" style={{ fontSize: 10 }}>
+          <div className="pixel-label" style={{ fontSize: 11 }}>
             TODAY&apos;S QUESTION
           </div>
-          <p style={{ margin: '6px 0 0', fontSize: 24, color: 'var(--burgundy)', lineHeight: 1.05 }}>
+          <p style={{ margin: '6px 0 0', fontSize: 14, color: 'var(--burgundy)', lineHeight: 1.3 }}>
             {promptQuestion}
           </p>
 
           {todaysPrompts.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
               {todaysPrompts.map((ans) => (
-                <div key={ans.id} style={{ fontSize: 20, color: 'var(--burgundy)' }}>
+                <div key={ans.id} style={{ fontSize: 12, color: 'var(--burgundy)' }}>
                   <strong style={{ color: 'var(--burgundy-muted)' }}>
                     {ans.member_id === me.id ? 'You' : memberNameById[ans.member_id]}:
                   </strong>{' '}
@@ -119,7 +119,7 @@ export default function GardenLog({
               <input
                 id="desktop-prompt-input"
                 className="pixel-input"
-                style={{ minHeight: 44, fontSize: 22, padding: '0 10px' }}
+                style={{ minHeight: 44, fontSize: 13, padding: '0 10px' }}
                 type="text"
                 maxLength={100}
                 placeholder="type one line..."
@@ -129,7 +129,7 @@ export default function GardenLog({
               <button
                 type="submit"
                 className="btn-ghost"
-                style={{ minHeight: 44, padding: '0 12px', fontSize: 20 }}
+                style={{ minHeight: 44, padding: '0 12px', fontSize: 12 }}
                 disabled={busyPrompt || !promptText.trim()}
               >
                 Send
@@ -150,7 +150,7 @@ export default function GardenLog({
             Today&apos;s question
           </h3>
         </div>
-        <p style={{ margin: 0, fontSize: 22, color: 'var(--burgundy)' }}>{promptQuestion}</p>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--burgundy)' }}>{promptQuestion}</p>
 
         {todaysPrompts.length > 0 && (
           <ul className="notes-list">
@@ -185,7 +185,7 @@ export default function GardenLog({
             </button>
           </form>
         ) : (
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--burgundy-muted)' }}>
             You answered today&apos;s question.
           </p>
         )}
@@ -199,7 +199,7 @@ export default function GardenLog({
               Garden log
             </h3>
           </div>
-          <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>
+          <span style={{ fontSize: 12, color: 'var(--burgundy-muted)' }}>
             Last {Math.min(20, notes.filter((n) => n.kind === 'note').length)}/20
           </span>
         </div>
@@ -222,13 +222,13 @@ export default function GardenLog({
               Post
             </button>
           </div>
-          <span style={{ fontSize: 12, color: 'var(--text-muted)', textAlign: 'right' }}>
+          <span style={{ fontSize: 12, color: 'var(--burgundy-muted)', textAlign: 'right' }}>
             {noteText.length}/80
           </span>
         </form>
 
         {gardenNotes.length === 0 ? (
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--burgundy-muted)' }}>
             No notes yet. Leave a note to pin it on your garden sign.
           </p>
         ) : (
@@ -250,7 +250,7 @@ export default function GardenLog({
         <h3 id="milestones-heading" className="pixel-label" style={{ margin: 0 }}>
           Garden keepsakes
         </h3>
-        <p style={{ margin: 0, fontSize: 20, color: 'var(--burgundy-muted)' }}>
+        <p style={{ margin: 0, fontSize: 12, color: 'var(--burgundy-muted)' }}>
           Unlocked permanently when your shared streak hits 7, 14, and 30 days.
         </p>
         <ul className="notes-list">
@@ -275,7 +275,7 @@ export default function GardenLog({
                     {unlocked ? 'Unlocked' : `${dec.milestoneDays}d streak`}
                   </span>
                 </div>
-                <p className="note-body" style={{ fontSize: 20, color: 'var(--burgundy-muted)' }}>
+                <p className="note-body" style={{ fontSize: 12, color: 'var(--burgundy-muted)' }}>
                   {dec.description}
                 </p>
               </li>

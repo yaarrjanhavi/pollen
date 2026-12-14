@@ -39,17 +39,17 @@ export async function downloadGardenShareCard({
 
   const textY = pad + artH + 34;
   ctx.fillStyle = '#4f0816';
-  ctx.font = 'bold 20px "Press Start 2P", monospace';
+  ctx.font = 'bold 24px "Silkscreen", monospace';
   ctx.fillText('POLLEN', pad, textY);
 
   ctx.fillStyle = '#5c5530';
-  ctx.font = '24px "VT323", monospace';
+  ctx.font = '16px "Silkscreen", monospace';
   const namesLine =
     memberNames.length === 2
       ? `${memberNames[0]} & ${memberNames[1]}`
       : memberNames[0] || 'Our Garden';
   ctx.fillText(`${namesLine}  ·  ${plantName} (${stageLabel})`, pad, textY + 34);
-  ctx.fillText(`${points} growth pts  ·  ${streak} day shared streak`, pad, textY + 62);
+  ctx.fillText(`${points} growth pts  ·  ${streak} day shared streak`, pad, textY + 60);
 
   const blob = await new Promise((resolve) => card.toBlob(resolve, 'image/png'));
   if (!blob) return false;
