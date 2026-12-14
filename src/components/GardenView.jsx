@@ -14,6 +14,7 @@ import {
 import { downloadGardenShareCard } from '../lib/shareCard';
 import { sound } from '../lib/sound';
 import { formatRelativeTime, getLocalDateString, getTimeOfDay } from '../lib/time';
+import { fetchLocalWeather, isGeolocationGranted } from '../lib/weather';
 import GardenCanvas from './GardenCanvas';
 import GardenLog from './GardenLog';
 import NoteModal from './NoteModal';
@@ -26,6 +27,7 @@ import {
   SoundOffIcon,
   SoundOnIcon,
   WaterCanIcon,
+  WeatherIcon,
 } from './PixelIcons';
 import SaveModal from './SaveModal';
 
@@ -44,6 +46,9 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
   const [muted, setMuted] = useState(() => sound.isMuted());
   const [ambientOn, setAmbientOn] = useState(() => sound.isAmbientEnabled());
   const [nowTick, setNowTick] = useState(() => Date.now());
+  // Ephemeral in-memory weather only (never persisted to storage or database).
+  const [weather, setWeather] = useState(null);
+  const [weatherBusy, setWeatherBusy] = useState(false);
 
   const [activeEffect, setActiveEffect] = useState(null);
   const [puffs, setPuffs] = useState([]);
@@ -104,6 +109,24 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
       sound.setTimeOfDay(getTimeOfDay());
     }, 30000);
     return () => clearInterval(id);
+  }, []);
+
+  // Automatically sync live weather in memory only if browser location permission is already granted.
+  useEffect(() => {
+    let cancelled = false;
+    isGeolocationGranted().then((granted) => {
+      if (!granted || cancelled) return;
+      fetchLocalWeather()
+        .then((w) => {
+          if (!cancelled) setWeather(w);
+        })
+        .catch(() => {
+          // Silently fall back to time-of-day sky
+        });
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -306,6 +329,32 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
     }
   };
 
+  const handleToggleWeather = async () => {
+    sound.unlock();
+    sound.playBlip();
+    if (weather) {
+      setWeather(null);
+      showToast('Local weather off (no location saved).');
+      return;
+    }
+    if (weatherBusy) return;
+    setWeatherBusy(true);
+    try {
+      const next = await fetchLocalWeather();
+      setWeather(next);
+      showToast(`Local sky: ${next.label.toLowerCase()} (nothing saved).`);
+    } catch (err) {
+      const msg = String(err?.message || '');
+      if (msg.includes('GEOLOCATION_DENIED')) {
+        showToast('Location permission off — using local time sky.');
+      } else {
+        showToast('Could not read local weather right now.');
+      }
+    } finally {
+      setWeatherBusy(false);
+    }
+  };
+
   const handleDownloadCard = async () => {
     if (!state || !derived) return;
     const ok = await downloadGardenShareCard({
@@ -460,11 +509,12 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
           lastWateredAt={garden.last_watered_at}
           sharedStreak={garden.shared_streak}
           bestStreak={garden.best_streak}
+          weather={weather?.condition || 'clear'}
           activeEffect={activeEffect}
           canvasRefExternal={canvasRef}
         />
 
-        {/* Top-left HUD (POLLEN + Streak + Bloom progress) */}
+        {/* Top-left HUD (POLLEN + Streak + Bloom progress + Local Weather) */}
         <header className="hud-top-left">
           <div className="hud-brand-group">
             <h1 className="hud-title-pixel">POLLEN</h1>
@@ -483,6 +533,23 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
                 <div className="progress-fill" style={{ width: `${progressPct}%` }} />
               </div>
             </div>
+            <button
+              type="button"
+              className={`hud-pill hud-weather-btn ${weather ? 'active' : ''}`}
+              onClick={handleToggleWeather}
+              disabled={weatherBusy}
+              title="Match backdrop to your local weather (uses coarse location in memory only; nothing saved)"
+              aria-pressed={Boolean(weather)}
+            >
+              <WeatherIcon condition={weather?.condition || 'clear'} size={14} />
+              <span>
+                {weatherBusy
+                  ? 'SKY: ...'
+                  : weather
+                  ? `SKY: ${weather.label}`
+                  : 'LOCAL SKY'}
+              </span>
+            </button>
           </div>
 
           {!partner && (
@@ -752,6 +819,8 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
           inviteUrl={inviteUrl}
           hasPartner={Boolean(partner)}
           recoveryCode={getSavedRecoveryCode()}
+          weather={weather}
+          onToggleWeather={handleToggleWeather}
           onShareInvite={handleShareInvite}
           onDownloadCard={handleDownloadCard}
           onLeaveBrowser={() => {

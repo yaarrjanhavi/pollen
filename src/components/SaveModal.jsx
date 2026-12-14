@@ -8,6 +8,8 @@ export default function SaveModal({
   inviteUrl,
   hasPartner,
   recoveryCode,
+  weather,
+  onToggleWeather,
   onShareInvite,
   onDownloadCard,
   onLeaveBrowser,
@@ -126,6 +128,12 @@ export default function SaveModal({
           <button type="button" className="btn-ghost" onClick={toggleReminder}>
             {reminderOn ? 'Daily browser reminder: On' : 'Daily browser reminder: Off'}
           </button>
+          <button type="button" className="btn-ghost" onClick={onToggleWeather}>
+            {weather ? `Local weather sky: ${weather.label} (Turn off)` : 'Match sky to local weather'}
+          </button>
+          <p style={{ margin: 0, fontSize: 18, color: 'var(--burgundy-muted)' }}>
+            Weather uses coarse location (~11 km) with Open-Meteo in memory only and never saves anything about you.
+          </p>
           {reminderStatus && (
             <p style={{ margin: 0, fontSize: 19, color: 'var(--burgundy-muted)' }}>{reminderStatus}</p>
           )}

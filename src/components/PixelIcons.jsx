@@ -187,6 +187,51 @@ export function LeafIcon({ size = 16, color = '#5c5530', className = '' }) {
   );
 }
 
+export function WeatherIcon({ condition = 'clear', size = 14, className = '' }) {
+  if (condition === 'rain' || condition === 'thunder') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+        <rect x="4" y="3" width="7" height="4" fill="#6e2b3a" />
+        <rect x="2" y="5" width="11" height="4" fill="#6e2b3a" />
+        <rect x="4" y="11" width="2" height="3" fill={condition === 'thunder' ? '#f2c94c' : '#5c5530'} />
+        <rect x="8" y="10" width="2" height="3" fill="#5c5530" />
+        <rect x="11" y="11" width="2" height="3" fill={condition === 'thunder' ? '#f2c94c' : '#5c5530'} />
+      </svg>
+    );
+  }
+  if (condition === 'snow') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+        <rect x="7" y="2" width="2" height="12" fill="#4f0816" />
+        <rect x="2" y="7" width="12" height="2" fill="#4f0816" />
+        <rect x="4" y="4" width="2" height="2" fill="#5c5530" />
+        <rect x="10" y="4" width="2" height="2" fill="#5c5530" />
+        <rect x="4" y="10" width="2" height="2" fill="#5c5530" />
+        <rect x="10" y="10" width="2" height="2" fill="#5c5530" />
+      </svg>
+    );
+  }
+  if (condition === 'cloudy' || condition === 'mist') {
+    return (
+      <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+        <rect x="5" y="4" width="6" height="4" fill="#5c5530" />
+        <rect x="2" y="6" width="12" height="5" fill="#5c5530" />
+        <rect x="4" y="12" width="8" height="2" fill="#6e2b3a" />
+      </svg>
+    );
+  }
+  // Clear / Auto sun
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+      <rect x="5" y="5" width="6" height="6" fill="#f2c94c" />
+      <rect x="7" y="2" width="2" height="2" fill="#4f0816" />
+      <rect x="7" y="12" width="2" height="2" fill="#4f0816" />
+      <rect x="2" y="7" width="2" height="2" fill="#4f0816" />
+      <rect x="12" y="7" width="2" height="2" fill="#4f0816" />
+    </svg>
+  );
+}
+
 export function SeedPreviewSprite({ plantType, size = 40 }) {
   const palettes = {
     cherry_blossom: { pot: '#9b6b56', main: '#deb3b3', hi: '#fff0f3', stem: '#5c5530' },

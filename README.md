@@ -12,6 +12,7 @@ A tiny, calm, shared pixel-art garden for two people. Each person waters the sam
 - **Kind growth rules**: Stages at `0` (Seed), `3` (Sprout), `8` (Small Plant), `15` (Bud), `25` (Bloom), `40` (Full Bloom), plus new flowering variants every `+15` points after 40. Plants look thirsty after 3 unwatered days and wilted after 7, never die, and perk right back up when watered.
 - **Shared streak & keepsake decorations**: Streak milestones at `7` (Butterfly & Bee), `14` (Cedar Bench & Lantern), and `30` days (Pebble Pond & Night Fireflies).
 - **Live sync & small connections**: Real-time watering updates, tap-the-plant tiny notes (max 80 chars, last 20 in Garden Log), rate-limited `"Sparkle"` (thinking of you) bursts, and a daily prompt.
+- **Privacy-first local weather sky**: Optional `LOCAL SKY` toggle uses browser geolocation rounded to 1 decimal place (`~11 km`) with the keyless [Open-Meteo](https://open-meteo.com/) API to show clear, cloudy, mist, rain, storm, or snow pixel weather in memory only—nothing about your location or weather is ever saved.
 - **Web Audio API sound effects**: Gentle procedural sounds (water trickle, chimes, rustle, partner bell) and optional nature ambient layer, muted/unmuted anytime and respecting `prefers-reduced-motion`.
 - **Extras**: Downloadable pixel garden postcard PNG and opt-in daily browser reminder.
 

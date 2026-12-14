@@ -371,6 +371,18 @@ button:disabled {
   align-items: center;
 }
 
+.hud-weather-btn {
+  min-height: 44px;
+  gap: 6px;
+  background: var(--sand);
+  color: var(--burgundy);
+  border: 3px solid var(--burgundy);
+}
+
+.hud-weather-btn.active {
+  background: var(--sky);
+}
+
 .hud-progress-pill {
   flex-direction: column;
   align-items: stretch;

@@ -23,15 +23,34 @@ function drawDitherBand(ctx, w, y, h, c1, c2) {
   }
 }
 
-function drawSky(ctx, w, h, tod, plant, frame, reducedMotion) {
-  // Exact sample HTML day sky bands, plus gentle dawn/dusk/night variants
+function drawSky(ctx, w, h, tod, plant, weather, frame, reducedMotion) {
+  // Exact sample HTML day sky bands, plus gentle dawn/dusk/night and live weather tints
   const skies = {
     day: ['#a9bcc4', '#b4c6cd', '#bac9cf', '#c5d3d8', '#d2dde1'],
     dawn: ['#9e95ad', '#b7a4b5', '#deb3b3', '#e8c4c7', '#efe0d6'],
     dusk: ['#6f5d78', '#967283', '#c48a94', '#deb3b3', '#ebd0c3'],
     night: ['#20243b', '#2b304d', '#373d5e', '#464d70', '#585f82'],
   };
-  const pal = skies[tod] || skies.day;
+  let pal = skies[tod] || skies.day;
+
+  if (weather === 'rain') {
+    pal =
+      tod === 'night'
+        ? ['#1a2033', '#232b40', '#2e3850', '#3a4661', '#495670']
+        : ['#7e94a1', '#8da2ae', '#9cb0bb', '#aebec7', '#c2cfd6'];
+  } else if (weather === 'thunder') {
+    pal = ['#384252', '#475366', '#566478', '#66758a', '#78889c'];
+  } else if (weather === 'cloudy' || weather === 'mist') {
+    pal =
+      tod === 'night'
+        ? ['#24283d', '#2f344d', '#3d425c', '#4c526e', '#5d6380']
+        : ['#9eb0ba', '#aabbc4', '#b7c6ce', '#c5d2d8', '#d4dee3'];
+  } else if (weather === 'snow') {
+    pal =
+      tod === 'night'
+        ? ['#232942', '#2f3654', '#3d4566', '#4c5578', '#626c8f']
+        : ['#a7bac4', '#b7c8d1', '#c7d6de', '#d5e2e8', '#e6eef2'];
+  }
 
   const skyBottom = Math.round(h * 0.54);
   const b1 = Math.round(skyBottom * 0.22);
@@ -52,61 +71,128 @@ function drawSky(ctx, w, h, tod, plant, frame, reducedMotion) {
   }
 
   const isWide = w >= 80;
-  if (tod === 'night') {
-    const mx = isWide ? Math.round(w * 0.14) : Math.round(w * 0.18);
-    const my = isWide ? 8 : 10;
-    px(ctx, mx - 2, my - 2, 5, 5, '#ebe1d8');
-    px(ctx, mx, my - 2, 4, 4, pal[0]);
-    [
-      [0.28, 0.08],
-      [0.45, 0.14],
-      [0.64, 0.09],
-      [0.82, 0.16],
-      [0.36, 0.24],
-      [0.72, 0.25],
-    ].forEach(([rx, ry], idx) => {
-      const twinkle = !reducedMotion && (frame + idx * 3) % 14 < 4;
-      px(ctx, Math.round(rx * w), Math.round(ry * h), 1, 1, twinkle ? '#f2c94c' : '#ebe1d8');
-    });
-  } else {
-    // Exact sun from sample HTML
-    const sx = isWide ? 12 : 24;
-    const sy = isWide ? 8 : 13;
-    px(ctx, sx - 3, sy - 2, 7, 5, '#f2c94c');
-    px(ctx, sx - 2, sy - 3, 5, 7, '#f2c94c');
-    px(ctx, sx - 4, sy - 1, 1, 3, '#f7dc8a');
-    px(ctx, sx + 4, sy - 1, 1, 3, '#f7dc8a');
-    px(ctx, sx - 1, sy - 4, 3, 1, '#f7dc8a');
-    px(ctx, sx - 1, sy + 4, 3, 1, '#f7dc8a');
+  const isStormy = weather === 'rain' || weather === 'thunder';
+  const showSunOrMoon = !isStormy;
 
-    // Puffy pixel clouds matching sample HTML
-    const drift = reducedMotion ? 0 : Math.floor(frame / 18);
-    const c1x = ((isWide ? 94 : 30) + drift) % (w + 18) - 10;
-    drawCloud(ctx, c1x, isWide ? 27 : 19);
-    const c2x = ((isWide ? 15 : 4) + Math.floor(drift * 0.6)) % (w + 18) - 10;
-    drawCloud(ctx, c2x, isWide ? 34 : 24);
+  if (showSunOrMoon) {
+    if (tod === 'night') {
+      const mx = isWide ? Math.round(w * 0.14) : Math.round(w * 0.18);
+      const my = isWide ? 8 : 10;
+      px(ctx, mx - 2, my - 2, 5, 5, '#ebe1d8');
+      px(ctx, mx, my - 2, 4, 4, pal[0]);
+      if (weather === 'clear') {
+        [
+          [0.28, 0.08],
+          [0.45, 0.14],
+          [0.64, 0.09],
+          [0.82, 0.16],
+          [0.36, 0.24],
+          [0.72, 0.25],
+        ].forEach(([rx, ry], idx) => {
+          const twinkle = !reducedMotion && (frame + idx * 3) % 14 < 4;
+          px(ctx, Math.round(rx * w), Math.round(ry * h), 1, 1, twinkle ? '#f2c94c' : '#ebe1d8');
+        });
+      }
+    } else {
+      // Exact sun from sample HTML (muted slightly under clouds)
+      const sx = isWide ? 12 : 24;
+      const sy = isWide ? 8 : 13;
+      px(ctx, sx - 3, sy - 2, 7, 5, '#f2c94c');
+      px(ctx, sx - 2, sy - 3, 5, 7, '#f2c94c');
+      px(ctx, sx - 4, sy - 1, 1, 3, '#f7dc8a');
+      px(ctx, sx + 4, sy - 1, 1, 3, '#f7dc8a');
+      px(ctx, sx - 1, sy - 4, 3, 1, '#f7dc8a');
+      px(ctx, sx - 1, sy + 4, 3, 1, '#f7dc8a');
+    }
   }
 
-  // Scattered floating golden pollen sparkles in the air
-  const sparkles = [
-    [0.32, 0.24],
-    [0.52, 0.19],
-    [0.41, 0.34],
-    [0.64, 0.29],
-    [0.24, 0.41],
-    [0.76, 0.36],
-  ];
-  sparkles.forEach(([rx, ry], i) => {
-    const bob = !reducedMotion && (frame + i * 4) % 16 < 8 ? 0 : 1;
-    px(ctx, Math.round(rx * w), Math.round(ry * h) - bob, 1, 1, i % 2 === 0 ? '#f2c94c' : '#f7dc8a');
-  });
+  // Clouds (more and darker during cloudy/rain/thunder)
+  const drift = reducedMotion ? 0 : Math.floor(frame / 18);
+  const cloudCount = isStormy || weather === 'cloudy' ? 5 : 2;
+  const cloudPal =
+    weather === 'thunder'
+      ? ['#7b8794', '#6b7785', '#586370']
+      : weather === 'rain'
+      ? ['#b6c2c7', '#9eadb5', '#8797a1']
+      : ['#f7f1ea', '#ebe1d8', '#cfd5d6'];
+
+  for (let i = 0; i < cloudCount; i++) {
+    const base = isWide ? (i * 27 + 12) : (i * 11 + 4);
+    const cx0 = ((base + Math.floor(drift * (i % 2 === 0 ? 1 : 0.7))) % (w + 18)) - 10;
+    const cy0 = (isWide ? 10 : 9) + (i % 3) * 7;
+    drawCloud(ctx, cx0, cy0, cloudPal);
+  }
+
+  // Subtle lightning flash on thunder
+  if (weather === 'thunder' && !reducedMotion && frame % 54 >= 52) {
+    const lx = Math.round(w * 0.56);
+    px(ctx, lx, 12, 2, 5, '#f7dc8a');
+    px(ctx, lx - 1, 17, 2, 5, '#f2c94c');
+    px(ctx, lx, 22, 1, 4, '#f7f1ea');
+  }
+
+  // Scattered floating golden pollen sparkles on clear/cloudy days
+  if (weather === 'clear' || weather === 'cloudy') {
+    const sparkles = [
+      [0.32, 0.24],
+      [0.52, 0.19],
+      [0.41, 0.34],
+      [0.64, 0.29],
+      [0.24, 0.41],
+      [0.76, 0.36],
+    ];
+    sparkles.forEach(([rx, ry], i) => {
+      const bob = !reducedMotion && (frame + i * 4) % 16 < 8 ? 0 : 1;
+      px(ctx, Math.round(rx * w), Math.round(ry * h) - bob, 1, 1, i % 2 === 0 ? '#f2c94c' : '#f7dc8a');
+    });
+  }
 }
 
-function drawCloud(ctx, x, y) {
-  px(ctx, x, y, 8, 2, '#f7f1ea');
-  px(ctx, x + 2, y - 1, 5, 1, '#f7f1ea');
-  px(ctx, x - 1, y + 1, 10, 2, '#ebe1d8');
-  px(ctx, x + 1, y + 3, 7, 1, '#cfd5d6');
+function drawCloud(ctx, x, y, pal = ['#f7f1ea', '#ebe1d8', '#cfd5d6']) {
+  px(ctx, x, y, 8, 2, pal[0]);
+  px(ctx, x + 2, y - 1, 5, 1, pal[0]);
+  px(ctx, x - 1, y + 1, 10, 2, pal[1]);
+  px(ctx, x + 1, y + 3, 7, 1, pal[2]);
+}
+
+function drawWeatherParticles(ctx, w, h, weather, frame, reducedMotion, gy) {
+  if (!weather || weather === 'clear' || weather === 'cloudy') return;
+
+  if (weather === 'mist') {
+    const shift = reducedMotion ? 0 : Math.floor(frame / 10) % 4;
+    for (let x = shift; x < w; x += 4) {
+      px(ctx, x, gy - 7, 2, 1, 'rgba(235, 225, 216, 0.55)');
+      px(ctx, (x + 2) % w, gy - 5, 2, 1, 'rgba(207, 213, 214, 0.45)');
+    }
+    return;
+  }
+
+  if (weather === 'rain' || weather === 'thunder') {
+    const dropCount = Math.max(16, Math.round(w * 0.32));
+    for (let i = 0; i < dropCount; i++) {
+      const rx = (i * 19 + Math.floor(frame * 0.5)) % w;
+      const ry = (i * 13 + (reducedMotion ? 0 : frame * 2)) % (gy + 6);
+      px(ctx, rx, ry, 1, 2, i % 2 === 0 ? '#d2dde1' : '#a9bcc4');
+      if (ry >= gy + 2) {
+        px(ctx, rx - 1, gy + 4, 3, 1, 'rgba(210, 221, 225, 0.55)');
+      }
+    }
+    return;
+  }
+
+  if (weather === 'snow') {
+    // Light snow dusting along grass ridge
+    for (let x = 0; x < w; x += 3) {
+      px(ctx, x, gy - 6, 2, 1, 'rgba(247, 241, 234, 0.7)');
+    }
+    const flakeCount = Math.max(18, Math.round(w * 0.34));
+    for (let i = 0; i < flakeCount; i++) {
+      const sway = reducedMotion ? 0 : Math.round(Math.sin(frame * 0.15 + i) * 1);
+      const fx = (i * 17 + sway + w) % w;
+      const fy = (i * 11 + (reducedMotion ? 0 : Math.floor(frame * 0.7))) % (gy + 8);
+      px(ctx, fx, fy, 1, 1, i % 2 === 0 ? '#f7f1ea' : '#ebe1d8');
+    }
+  }
 }
 
 function drawGround(ctx, w, h, tod, plant, healthStatus, cx, gy) {
@@ -407,6 +493,7 @@ export default function GardenCanvas({
   lastWateredAt,
   sharedStreak,
   bestStreak,
+  weather = 'clear',
   activeEffect,
   canvasRefExternal,
 }) {
@@ -438,11 +525,12 @@ export default function GardenCanvas({
       const gy = isDesktop ? Math.round(h * 0.71) : Math.round(h * 0.69);
 
       ctx.clearRect(0, 0, w, h);
-      drawSky(ctx, w, h, tod, plant, frame, reducedMotion);
+      drawSky(ctx, w, h, tod, plant, weather, frame, reducedMotion);
       drawGround(ctx, w, h, tod, plant, health.status, cx, gy);
       drawWoodenPost(ctx, cx, gy);
       drawDecorations(ctx, unlocked, tod, frame, reducedMotion, cx, gy);
       drawPlant(ctx, plantType, stageInfo, health.status, frame, reducedMotion, cx, gy);
+      drawWeatherParticles(ctx, w, h, weather, frame, reducedMotion, gy);
 
       if (activeEffect) {
         const elapsed = Date.now() - activeEffect.startedAt;
@@ -505,6 +593,7 @@ export default function GardenCanvas({
     totalPoints,
     health.status,
     unlocked.join(','),
+    weather,
     activeEffect,
   ]);
 
