@@ -88,11 +88,13 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
       setState(next);
       setError('');
     } catch (err) {
-      if (String(err?.message || '').includes('NOT_A_MEMBER')) {
+      const detail = String(err?.message || err || '');
+      if (detail.includes('NOT_A_MEMBER')) {
+        clearLocalSession();
         onLeaveGarden();
         return;
       }
-      setError('Could not load your garden right now.');
+      setError(detail ? `Could not load your garden right now (${detail}).` : 'Could not load your garden right now.');
     } finally {
       setLoading(false);
     }
@@ -387,9 +389,21 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
           <div className="pixel-card">
             <h2 className="card-title">Garden unavailable</h2>
             <p className="card-subtitle">{error || 'Could not find this garden.'}</p>
-            <button type="button" className="btn-primary" onClick={loadState}>
-              Retry
-            </button>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button type="button" className="btn-primary" style={{ flex: 1 }} onClick={loadState}>
+                Retry
+              </button>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  clearLocalSession();
+                  onLeaveGarden();
+                }}
+              >
+                Start fresh
+              </button>
+            </div>
           </div>
         </main>
       </div>

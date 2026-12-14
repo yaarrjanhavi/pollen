@@ -645,5 +645,11 @@ $$;
 
 -- 6. REALTIME PUBLICATION ----------------------------------------------------
 
-alter publication supabase_realtime
-  add table public.gardens, public.members, public.waterings, public.notes;
+do $$
+begin
+  alter publication supabase_realtime
+    add table public.gardens, public.members, public.waterings, public.notes;
+exception
+  when duplicate_object then
+    null;
+end $$;

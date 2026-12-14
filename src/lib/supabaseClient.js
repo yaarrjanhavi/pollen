@@ -1,8 +1,11 @@
 import { createClient } from '@supabase/supabase-js';
 import { getLocalDateString, getLocalTimezone } from './time';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const SUPABASE_URL = String(import.meta.env.VITE_SUPABASE_URL || '')
+  .trim()
+  .replace(/\/rest\/v1\/?$/i, '')
+  .replace(/\/+$/, '');
+const SUPABASE_ANON_KEY = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim();
 
 export const hasSupabaseEnv = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
@@ -175,7 +178,12 @@ export async function fetchGardenState(gardenId) {
       .limit(80),
   ]);
 
-  if (gardenRes.error) throw gardenRes.error;
+  if (gardenRes.error) {
+    if (gardenRes.error.code === 'PGRST116') {
+      throw new Error('NOT_A_MEMBER');
+    }
+    throw gardenRes.error;
+  }
   if (membersRes.error) throw membersRes.error;
   if (wateringsRes.error) throw wateringsRes.error;
   if (notesRes.error) throw notesRes.error;

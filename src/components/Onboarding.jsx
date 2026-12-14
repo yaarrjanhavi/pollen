@@ -18,7 +18,7 @@ function mapErrorMessage(err) {
   if (msg.includes('INVALID_NAME')) {
     return 'Please enter a name between 1 and 24 characters.';
   }
-  return 'Something went gently wrong. Please try again.';
+  return msg ? `Something went gently wrong (${msg}).` : 'Something went gently wrong. Please try again.';
 }
 
 export default function Onboarding({ inviteCode, onEnteredGarden, onClearInvite }) {
