@@ -78,8 +78,14 @@ function drawSky(ctx, w, h, tod, plant, weather, frame, reducedMotion) {
     if (tod === 'night') {
       const mx = isWide ? Math.round(w * 0.14) : Math.round(w * 0.18);
       const my = isWide ? 8 : 10;
-      px(ctx, mx - 2, my - 2, 5, 5, '#ebe1d8');
-      px(ctx, mx, my - 2, 4, 4, pal[0]);
+      // Crescent moon: a disc with a shifted disc cut out of it
+      for (let yy = -4; yy <= 4; yy++) {
+        for (let xx = -4; xx <= 4; xx++) {
+          const inDisc = Math.hypot(xx, yy) <= 3.6;
+          const inCut = Math.hypot(xx - 2, yy + 1) <= 3.2;
+          if (inDisc && !inCut) px(ctx, mx + xx, my + yy, 1, 1, xx + yy < -1 ? '#f7f1ea' : '#ebe1d8');
+        }
+      }
       if (weather === 'clear') {
         [
           [0.28, 0.08],
@@ -195,126 +201,257 @@ function drawWeatherParticles(ctx, w, h, weather, frame, reducedMotion, gy) {
   }
 }
 
+function gh(x, y, s = 0) {
+  let n = (x * 374761393 + y * 668265263 + s * 2147483647) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+}
+
 function drawGround(ctx, w, h, tod, plant, healthStatus, cx, gy) {
   const isNight = tod === 'night';
+  const dim = isNight || tod === 'dusk';
   const hillTop = gy - 6;
 
-  // Grass top ridge matching #9aa684 & #7d8456
-  px(ctx, 0, hillTop, w, 4, isNight ? '#4f5944' : '#9aa684');
-  px(ctx, 0, hillTop + 3, w, 4, isNight ? '#434d39' : '#7d8456');
+  // Grass ridge: light top edge, mid body, darker underside
+  px(ctx, 0, hillTop, w, 1, isNight ? '#5d6a4f' : '#b3bf98');
+  px(ctx, 0, hillTop + 1, w, 3, isNight ? '#4f5944' : '#9aa684');
+  px(ctx, 0, hillTop + 4, w, 3, isNight ? '#434d39' : '#7d8456');
 
-  // Dithered transition band (#6d6a38 / #8a8a4a)
-  drawDitherBand(
-    ctx,
-    w,
-    hillTop + 7,
-    2,
-    isNight ? '#383d29' : '#6d6a38',
-    isNight ? '#484d33' : '#8a8a4a'
-  );
-
-  // Main moss field (#5c5530 + #4f4a28 speckles) matching sample HTML
-  const mossMain = isNight ? '#34321e' : '#5c5530';
-  const mossSpeckle = isNight ? '#282616' : '#4f4a28';
-  px(ctx, 0, hillTop + 9, w, h - (hillTop + 9), mossMain);
-
-  for (let y = hillTop + 10; y < h; y += 3) {
-    for (let x = (y * 5) % 9; x < w; x += 11) {
-      px(ctx, x, y, 1, 1, mossSpeckle);
+  // Little grass tufts poking above the ridge
+  for (let x = 1; x < w - 1; x++) {
+    const r = gh(x, 1);
+    if (r < 0.16) {
+      const tall = r < 0.06 ? 2 : 1;
+      const c = isNight ? '#5d6a4f' : '#a9b58f';
+      px(ctx, x, hillTop - tall, 1, tall, c);
+      if (tall === 2) px(ctx, x + 1, hillTop - 1, 1, 1, c);
     }
   }
 
-  // Scattered fallen pink petals on the grass like the sample HTML
+  drawDitherBand(ctx, w, hillTop + 7, 2, isNight ? '#383d29' : '#6d6a38', isNight ? '#484d33' : '#8a8a4a');
+
+  const mossMain = isNight ? '#34321e' : '#5c5530';
+  const mossSpeckle = isNight ? '#282616' : '#4f4a28';
+  const mossLight = isNight ? '#3d3a24' : '#6a6338';
+  px(ctx, 0, hillTop + 9, w, h - (hillTop + 9), mossMain);
+
+  for (let y = hillTop + 10; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const r = gh(x, y, 3);
+      if (r < 0.05) px(ctx, x, y, 1, 1, mossSpeckle);
+      else if (r < 0.085) px(ctx, x, y, 1, 1, mossLight);
+    }
+  }
+
+  // Small flowers scattered in the grass (kept clear of the centre)
+  const fl = dim ? ['#a8707a', '#b8a98a', '#b09a52'] : ['#e08aa0', '#f7f1ea', '#f2c94c'];
+  for (let i = 0; i < Math.max(6, Math.round(w / 9)); i++) {
+    const x = Math.round(gh(i, 7, 5) * (w - 4)) + 2;
+    const y = hillTop + 11 + Math.round(gh(i, 8, 5) * Math.max(1, h - hillTop - 16));
+    if (Math.abs(x - cx) < 9 && y < gy + 4) continue;
+    px(ctx, x, y, 1, 1, fl[i % 3]);
+    px(ctx, x, y + 1, 1, 1, isNight ? '#3d5030' : '#6f8f4a');
+  }
+
   if (plant?.id === 'cherry_blossom') {
-    [
-      [cx - 16, gy + 3],
-      [cx + 12, gy + 4],
-      [cx - 8, gy + 7],
-      [cx + 19, gy + 2],
-    ].forEach(([px0, py0]) => {
-      px(ctx, px0, py0, 1, 1, '#deb3b3');
+    [[-16, 3], [12, 4], [-8, 7], [19, 2], [-12, 9], [6, 10]].forEach(([dx, dy]) => {
+      px(ctx, cx + dx, gy + dy, 1, 1, '#deb3b3');
     });
   }
 
-  // Central soil mound (#6b4430 / #4a2c1d)
-  const soilTop = healthStatus === 'healthy' ? '#6b4430' : '#7a5d48';
-  const soilDark = healthStatus === 'healthy' ? '#4a2c1d' : '#5c4333';
-  px(ctx, cx - 5, gy - 1, 11, 2, soilTop);
-  px(ctx, cx - 7, gy, 15, 2, soilDark);
-  px(ctx, cx - 4, gy + 2, 9, 1, soilDark);
+  // Soil mound: rounded, lit from the top-left
+  const ok = healthStatus === 'healthy';
+  const soilHi = ok ? '#8a5a40' : '#947660';
+  const soilTop = ok ? '#6b4430' : '#7a5d48';
+  const soilDark = ok ? '#4a2c1d' : '#5c4333';
+  px(ctx, cx - 4, gy - 2, 9, 1, soilTop);
+  px(ctx, cx - 3, gy - 2, 4, 1, soilHi);
+  px(ctx, cx - 6, gy - 1, 13, 2, soilTop);
+  px(ctx, cx - 5, gy - 1, 5, 1, soilHi);
+  px(ctx, cx - 7, gy + 1, 15, 1, soilDark);
+  px(ctx, cx - 5, gy + 2, 11, 1, soilDark);
+  px(ctx, cx - 3, gy + 3, 7, 1, isNight ? '#2e1c12' : '#3d2418');
+  [[-4, -1], [2, 0], [-1, -2], [5, -1]].forEach(([dx, dy]) => px(ctx, cx + dx, gy + dy, 1, 1, soilDark));
 }
 
-function drawWoodenPost(ctx, cx, gy) {
-  // Exact pixel wooden signpost on right of plant from sample HTML
-  const sx = cx + 10;
-  const sy = gy - 5;
-  px(ctx, sx, sy, 1, 6, '#5a3a22');
-  px(ctx, sx + 7, sy, 1, 6, '#5a3a22');
-  px(ctx, sx + 1, sy + 1, 6, 1, '#a06a3e');
-  px(ctx, sx + 1, sy + 3, 6, 1, '#8a5a34');
-  px(ctx, sx - 1, sy + 3, 1, 1, '#8a5a34');
-  px(ctx, sx + 8, sy + 1, 1, 1, '#a06a3e');
-  px(ctx, sx + 8, sy + 3, 1, 1, '#8a5a34');
-}
-
-function drawDecorations(ctx, unlockedIds, tod, frame, reducedMotion, cx, gy) {
-  const has = (id) => unlockedIds.includes(id);
-  const isNight = tod === 'night' || tod === 'dusk';
-
-  if (has('bench')) {
-    const bx = cx - 22;
-    const by = gy - 4;
-    px(ctx, bx, by, 9, 1, '#8a5a34');
-    px(ctx, bx, by + 2, 9, 1, '#a06a3e');
-    px(ctx, bx + 1, by + 3, 1, 2, '#5a3a22');
-    px(ctx, bx + 7, by + 3, 1, 2, '#5a3a22');
+// Picket fence on the right of the plant
+function drawWoodenPost(ctx, cx, gy, w = 80) {
+  const isWide = w >= 80;
+  const n = isWide ? 4 : 3;
+  const x0 = cx + 9;
+  const top = gy - 5;
+  const len = n * 3 + 1;
+  // rails
+  px(ctx, x0, top + 2, len, 1, '#8a5a34');
+  px(ctx, x0, top + 4, len, 1, '#8a5a34');
+  px(ctx, x0, top + 3, len, 1, '#5a3a22');
+  px(ctx, x0, top + 5, len, 1, '#5a3a22');
+  // pickets with pointed tops
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + i * 3;
+    px(ctx, x, top + 1, 2, 6, '#c08650');
+    px(ctx, x, top + 1, 1, 6, '#d9a066');
+    px(ctx, x + 1, top + 1, 1, 6, '#a06a3e');
+    px(ctx, x, top, 1, 1, '#d9a066');
+    px(ctx, x + 1, top + 1, 1, 1, '#a06a3e');
   }
+  // shadow on grass
+  px(ctx, x0, top + 7, len + 1, 1, 'rgba(40,28,10,0.35)');
+}
+
+function drawBench(ctx, bx, by, night) {
+  const hi = '#c08650', mid = '#a06a3e', dk = '#7a4c2a', leg = '#5a3a22';
+  // ground shadow
+  px(ctx, bx, by + 7, 14, 1, 'rgba(30,20,8,0.35)');
+  // back rest: two planks + side posts
+  px(ctx, bx + 1, by, 12, 1, hi);
+  px(ctx, bx + 1, by + 1, 12, 1, dk);
+  px(ctx, bx + 1, by + 2, 12, 1, mid);
+  px(ctx, bx + 1, by + 3, 12, 1, dk);
+  px(ctx, bx + 1, by, 1, 5, leg);
+  px(ctx, bx + 12, by, 1, 5, leg);
+  // seat
+  px(ctx, bx, by + 4, 14, 1, hi);
+  px(ctx, bx, by + 5, 14, 1, mid);
+  // arm rests
+  px(ctx, bx - 1, by + 3, 2, 1, hi);
+  px(ctx, bx + 13, by + 3, 2, 1, hi);
+  // legs
+  px(ctx, bx + 1, by + 6, 2, 2, leg);
+  px(ctx, bx + 11, by + 6, 2, 2, leg);
+  px(ctx, bx + 1, by + 6, 1, 1, dk);
+  // plank gaps
+  px(ctx, bx + 7, by, 1, 1, dk);
+}
+
+function drawLantern(ctx, lx, ly, night, flip, frame, reducedMotion) {
+  const d = flip ? -1 : 1;
+  const metal = '#3b2a1d', metalHi = '#6a5038';
+  // base
+  px(ctx, lx - 1, ly + 12, 3, 1, metal);
+  px(ctx, lx, ly + 11, 1, 1, metal);
+  // pole with highlight
+  px(ctx, lx, ly + 2, 1, 10, metal);
+  px(ctx, lx - 1 + (flip ? 2 : 0), ly + 3, 1, 8, metalHi);
+  // curled arm
+  px(ctx, Math.min(lx, lx + d * 3), ly + 1, 4, 1, metal);
+  px(ctx, lx + d * 3, ly + 2, 1, 1, metal);
+  // hanging lamp
+  const hx = lx + d * 3 - 1;
+  const hy = ly + 3;
+  const flick = !reducedMotion && night && frame % 24 < 3;
+  if (night) {
+    // soft dithered glow
+    for (let y = -4; y <= 5; y++) {
+      for (let x = -4; x <= 4; x++) {
+        const dist = Math.hypot(x, y - 0.5);
+        if (dist > 2.5 && dist < 5 && (x + y + 40) % 2 === 0) px(ctx, hx + 1 + x, hy + 2 + y, 1, 1, 'rgba(242,201,76,0.22)');
+      }
+    }
+  }
+  px(ctx, hx, hy, 3, 1, metal); // cap
+  px(ctx, hx + 1, hy - 1, 1, 1, metal);
+  px(ctx, hx, hy + 1, 3, 3, night ? (flick ? '#f7dc8a' : '#f2c94c') : '#e8e2d4');
+  if (night) px(ctx, hx + 1, hy + 2, 1, 1, '#fff4c2');
+  else px(ctx, hx, hy + 1, 1, 1, '#ffffff');
+  px(ctx, hx, hy + 1, 1, 3, night ? '#e0b43c' : '#cfd5d6');
+  px(ctx, hx + 2, hy + 1, 1, 3, night ? '#e0b43c' : '#b9c0c0');
+  px(ctx, hx, hy + 4, 3, 1, metal); // bottom
+}
+
+function drawPond(ctx, pcx, pcy, frame, reducedMotion, night) {
+  const rx = 6, ry = 3;
+  const water = night ? '#3b5a78' : '#8fb4c8';
+  const waterDeep = night ? '#2c4660' : '#6f9ab2';
+  const glint = night ? '#9bb8d0' : '#e2eef3';
+  for (let y = -ry - 1; y <= ry + 1; y++) {
+    for (let x = -rx - 1; x <= rx + 1; x++) {
+      const e = (x * x) / (rx * rx) + (y * y) / (ry * ry);
+      if (e <= 1.0) {
+        px(ctx, pcx + x, pcy + y, 1, 1, y > 0 ? waterDeep : water);
+      } else if (e <= 1.45) {
+        // stone rim
+        const r = gh(x, y, 9);
+        px(ctx, pcx + x, pcy + y, 1, 1, r < 0.4 ? '#a8a69c' : r < 0.75 ? '#8c8a82' : '#c4c1b6');
+      }
+    }
+  }
+  // moving glints
+  const t = reducedMotion ? 0 : Math.floor(frame / 8) % 3;
+  px(ctx, pcx - 3 + t, pcy - 1, 2, 1, glint);
+  px(ctx, pcx + 2 - t, pcy, 1, 1, glint);
+  // lily pad with tiny flower
+  px(ctx, pcx + 2, pcy + 1, 3, 1, '#6f8f4a');
+  px(ctx, pcx + 3, pcy, 1, 1, '#e08aa0');
+}
+
+function drawDecorations(ctx, unlockedIds, tod, frame, reducedMotion, cx, gy, w = 80) {
+  const has = (id) => unlockedIds.includes(id);
+  const isWide = w >= 80;
+  const night = tod === 'night' || tod === 'dusk';
 
   if (has('lantern')) {
-    const lx = cx - 11;
-    const ly = gy - 9;
-    px(ctx, lx, ly, 1, 9, '#5a3a22');
-    px(ctx, lx + 1, ly, 2, 1, '#5a3a22');
-    px(ctx, lx + 2, ly + 1, 2, 3, isNight ? '#f2c94c' : '#ebe1d8');
+    const lx = isWide ? cx - 12 : 3;
+    drawLantern(ctx, lx, gy - 15, night, false, frame, reducedMotion);
+  }
+
+  if (has('bench')) {
+    const bx = isWide ? cx - 27 : 2;
+    drawBench(ctx, bx, gy - 7, night);
   }
 
   if (has('pond')) {
-    const px0 = cx + 20;
-    const py0 = gy + 1;
-    px(ctx, px0, py0, 10, 3, '#a9bcc4');
-    px(ctx, px0 + 2, py0 + 1, 6, 1, '#d2dde1');
+    const pcx = isWide ? cx + 25 : Math.min(w - 8, cx + 11);
+    drawPond(ctx, pcx, gy + 6, frame, reducedMotion, night);
   }
 
-  // Cute pink pixel butterfly matching sample HTML (#e08aa0 + #4f0816)
   if (has('butterfly')) {
-    const ox = reducedMotion ? 0 : Math.round(Math.sin(frame * 0.14) * 2);
-    const oy = reducedMotion ? 0 : Math.round(Math.cos(frame * 0.18) * 1);
-    const fx = cx + 14 + ox;
+    const ox = reducedMotion ? 0 : Math.round(Math.sin(frame * 0.14) * 3);
+    const oy = reducedMotion ? 0 : Math.round(Math.cos(frame * 0.18) * 2);
+    const fx = cx + 15 + ox;
     const fy = gy - 17 + oy;
-    px(ctx, fx - 1, fy - 1, 1, 1, '#e08aa0');
-    px(ctx, fx + 1, fy - 1, 1, 1, '#e08aa0');
-    px(ctx, fx, fy, 1, 1, '#4f0816');
-    px(ctx, fx - 1, fy + 1, 1, 1, '#e08aa0');
-    px(ctx, fx + 1, fy + 1, 1, 1, '#e08aa0');
+    const open = reducedMotion || frame % 12 < 7;
+    const wing = '#e08aa0', wingHi = '#f4b6c6';
+    px(ctx, fx, fy - 1, 1, 3, '#4f0816');
+    if (open) {
+      px(ctx, fx - 2, fy - 2, 2, 2, wing);
+      px(ctx, fx + 1, fy - 2, 2, 2, wing);
+      px(ctx, fx - 1, fy, 1, 1, wing);
+      px(ctx, fx + 1, fy, 1, 1, wing);
+      px(ctx, fx - 2, fy - 2, 1, 1, wingHi);
+      px(ctx, fx + 2, fy - 2, 1, 1, wingHi);
+    } else {
+      px(ctx, fx - 1, fy - 1, 1, 2, wing);
+      px(ctx, fx + 1, fy - 1, 1, 2, wing);
+    }
+    px(ctx, fx - 1, fy - 2, 1, 1, '#4f0816');
+    px(ctx, fx + 1, fy - 2, 1, 1, '#4f0816');
   }
 
   if (has('bee')) {
-    const bx = cx - 12 + (reducedMotion ? 0 : Math.round(Math.cos(frame * 0.15) * 2));
-    const by = gy - 18;
-    px(ctx, bx, by, 2, 1, '#f2c94c');
-    px(ctx, bx + 1, by, 1, 1, '#4f0816');
-    px(ctx, bx, by - 1, 1, 1, '#f7f1ea');
+    const bx = cx - 13 + (reducedMotion ? 0 : Math.round(Math.cos(frame * 0.15) * 3));
+    const by = gy - 19 + (reducedMotion ? 0 : Math.round(Math.sin(frame * 0.3)));
+    px(ctx, bx, by, 3, 2, '#f2c94c');
+    px(ctx, bx + 1, by, 1, 2, '#4f0816');
+    px(ctx, bx + 3, by, 1, 1, '#4f0816');
+    const up = reducedMotion || frame % 4 < 2;
+    px(ctx, bx, by - 1, 2, 1, up ? '#f7f1ea' : '#cfd5d6');
+    px(ctx, bx + 1, by - (up ? 2 : 0), 1, 1, '#ffffff');
   }
 
-  if (has('fireflies') && isNight) {
-    [
-      [-14, -8],
-      [14, -10],
-      [-6, -15],
-      [20, -6],
-    ].forEach(([dx, dy], idx) => {
-      const lit = reducedMotion || (frame + idx * 3) % 10 < 6;
-      if (lit) px(ctx, cx + dx, gy + dy, 1, 1, '#f2c94c');
+  if (has('fireflies') && night) {
+    [[-14, -8], [14, -10], [-6, -15], [20, -6], [-20, -3], [8, -18]].forEach(([dx, dy], idx) => {
+      const lit = reducedMotion || (frame + idx * 5) % 24 < 15;
+      const drift = reducedMotion ? 0 : Math.round(Math.sin((frame + idx * 9) * 0.07) * 1.5);
+      const x = cx + dx + drift;
+      const y = gy + dy;
+      if (lit) {
+        px(ctx, x, y, 1, 1, '#f7dc8a');
+        px(ctx, x - 1, y, 1, 1, 'rgba(242,201,76,0.35)');
+        px(ctx, x + 1, y, 1, 1, 'rgba(242,201,76,0.35)');
+        px(ctx, x, y - 1, 1, 1, 'rgba(242,201,76,0.35)');
+        px(ctx, x, y + 1, 1, 1, 'rgba(242,201,76,0.35)');
+      }
     });
   }
 }
@@ -830,8 +967,8 @@ export default function GardenCanvas({
       ctx.clearRect(0, 0, w, h);
       drawSky(ctx, w, h, tod, plant, weather, frame, reducedMotion);
       drawGround(ctx, w, h, tod, plant, health.status, cx, gy);
-      drawWoodenPost(ctx, cx, gy);
-      drawDecorations(ctx, unlocked, tod, frame, reducedMotion, cx, gy);
+      drawWoodenPost(ctx, cx, gy, w);
+      drawDecorations(ctx, unlocked, tod, frame, reducedMotion, cx, gy, w);
       drawPlant(ctx, plantType, stageInfo, health.status, frame, reducedMotion, cx, gy);
       drawWeatherParticles(ctx, w, h, weather, frame, reducedMotion, gy);
 
