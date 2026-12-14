@@ -1,16 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-  <rect width="16" height="16" fill="#ebe1d8"/>
-  <rect x="7" y="9" width="2" height="6" fill="#5c5530"/>
-  <rect x="5" y="11" width="2" height="2" fill="#5c5530"/>
-  <rect x="9" y="12" width="2" height="2" fill="#5c5530"/>
-  <rect x="6" y="2" width="4" height="2" fill="#deb3b3"/>
-  <rect x="6" y="7" width="4" height="2" fill="#deb3b3"/>
-  <rect x="3" y="4" width="3" height="3" fill="#deb3b3"/>
-  <rect x="10" y="4" width="3" height="3" fill="#deb3b3"/>
-  <rect x="5" y="3" width="6" height="5" fill="#deb3b3"/>
-  <rect x="6" y="1" width="4" height="1" fill="#4f0816"/>
-  <rect x="2" y="4" width="1" height="3" fill="#4f0816"/>
-  <rect x="13" y="4" width="1" height="3" fill="#4f0816"/>
-  <rect x="7" y="4" width="2" height="3" fill="#f2c94c"/>
-  <rect x="6" y="5" width="4" height="1" fill="#f2c94c"/>
+  <!-- Bold pixel cherry blossom flower (clear on both dark and light browser tabs) -->
+  <!-- Outer burgundy pixel border -->
+  <rect x="5" y="0" width="6" height="1" fill="#4f0816"/>
+  <rect x="3" y="1" width="2" height="1" fill="#4f0816"/>
+  <rect x="11" y="1" width="2" height="1" fill="#4f0816"/>
+  <rect x="1" y="2" width="2" height="2" fill="#4f0816"/>
+  <rect x="13" y="2" width="2" height="2" fill="#4f0816"/>
+  <rect x="0" y="4" width="1" height="5" fill="#4f0816"/>
+  <rect x="15" y="4" width="1" height="5" fill="#4f0816"/>
+  <rect x="1" y="9" width="2" height="2" fill="#4f0816"/>
+  <rect x="13" y="9" width="2" height="2" fill="#4f0816"/>
+  <rect x="3" y="11" width="3" height="1" fill="#4f0816"/>
+  <rect x="10" y="11" width="3" height="1" fill="#4f0816"/>
+
+  <!-- Blossom petals -->
+  <rect x="5" y="1" width="6" height="3" fill="#f1cfd2"/>
+  <rect x="3" y="2" width="10" height="3" fill="#deb3b3"/>
+  <rect x="1" y="4" width="14" height="5" fill="#deb3b3"/>
+  <rect x="3" y="9" width="10" height="2" fill="#cf98a3"/>
+  <rect x="6" y="11" width="4" height="1" fill="#cf98a3"/>
+
+  <!-- Petal highlights -->
+  <rect x="6" y="2" width="4" height="1" fill="#f7f1ea"/>
+  <rect x="2" y="5" width="2" height="2" fill="#f1cfd2"/>
+  <rect x="12" y="5" width="2" height="2" fill="#f1cfd2"/>
+
+  <!-- Warm golden pollen center -->
+  <rect x="6" y="4" width="4" height="5" fill="#f2c94c"/>
+  <rect x="5" y="5" width="6" height="3" fill="#f2c94c"/>
+  <rect x="7" y="5" width="2" height="2" fill="#f7dc8a"/>
+
+  <!-- Stem and moss leaves -->
+  <rect x="7" y="12" width="2" height="4" fill="#5c5530"/>
+  <rect x="4" y="13" width="3" height="2" fill="#7d8456"/>
+  <rect x="9" y="14" width="3" height="2" fill="#7d8456"/>
 </svg>

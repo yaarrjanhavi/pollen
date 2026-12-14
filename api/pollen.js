@@ -1,31 +1,46 @@
 import crypto from 'node:crypto';
 
-const REDIS_URL = (
-  process.env.KV_REST_API_URL ||
-  process.env.UPSTASH_REDIS_REST_URL ||
-  ''
-)
-  .trim()
-  .replace(/\/+$/, '');
+function findEnv(exactNames, suffixes) {
+  for (const name of exactNames) {
+    if (process.env[name]) return String(process.env[name]).trim();
+  }
+  for (const [key, val] of Object.entries(process.env)) {
+    if (!val) continue;
+    if (suffixes.some((s) => key.endsWith(`_${s}`) || key === s)) {
+      return String(val).trim();
+    }
+  }
+  return '';
+}
 
-const REDIS_TOKEN = (
-  process.env.KV_REST_API_TOKEN ||
-  process.env.UPSTASH_REDIS_REST_TOKEN ||
-  ''
-).trim();
+function getRedisConfig() {
+  const url = findEnv(
+    ['KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL'],
+    ['KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL', 'REST_API_URL', 'REDIS_REST_URL']
+  ).replace(/\/+$/, '');
+
+  const token = findEnv(
+    ['KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN'],
+    ['KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN', 'REST_API_TOKEN', 'REDIS_REST_TOKEN']
+  );
+
+  return { url, token };
+}
 
 const ALLOWED_PLANTS = new Set(['cherry_blossom', 'sunflower', 'tulip', 'cactus', 'bonsai']);
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 function isConfigured() {
-  return Boolean(REDIS_URL && REDIS_TOKEN);
+  const { url, token } = getRedisConfig();
+  return Boolean(url && token);
 }
 
 async function redisCmd(...args) {
-  const res = await fetch(REDIS_URL, {
+  const { url, token } = getRedisConfig();
+  const res = await fetch(url, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${REDIS_TOKEN}`,
+      Authorization: `Bearer ${token}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(args),
@@ -80,14 +95,40 @@ function sendError(res, status, code) {
   res.status(status).json({ error: code });
 }
 
+function getSearchParams(req) {
+  try {
+    return new URL(req.url || '/', 'http://localhost').searchParams;
+  } catch {
+    return new URLSearchParams();
+  }
+}
+
+async function readJsonBody(req) {
+  if (req.body !== undefined && req.body !== null) {
+    return typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body;
+  }
+  const chunks = [];
+  for await (const chunk of req) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  const raw = Buffer.concat(chunks).toString('utf8').trim();
+  return raw ? JSON.parse(raw) : {};
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
 
-  const action = String(req.query?.action || '');
+  const params = getSearchParams(req);
+  const action = String(req.query?.action ?? params.get('action') ?? '');
 
   // Status probe so the frontend knows whether Upstash Redis is connected.
   if (req.method === 'GET' && action === 'status') {
-    res.status(200).json({ configured: isConfigured() });
+    const { url, token } = getRedisConfig();
+    res.status(200).json({
+      configured: Boolean(url && token),
+      hasUrl: Boolean(url),
+      hasToken: Boolean(token),
+    });
     return;
   }
 
@@ -116,7 +157,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'GET' && action === 'peek') {
-      const inviteCode = String(req.query?.code || '').trim().toUpperCase();
+      const inviteCode = String(req.query?.code ?? params.get('code') ?? '').trim().toUpperCase();
       if (!inviteCode) {
         res.status(200).json({ found: false });
         return;
@@ -152,7 +193,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'GET' && action === 'state') {
-      const gardenId = String(req.query?.gardenId || '').trim();
+      const gardenId = String(req.query?.gardenId ?? params.get('gardenId') ?? '').trim();
       if (!userToken || !gardenId) {
         sendError(res, 403, 'NOT_A_MEMBER');
         return;
@@ -193,7 +234,7 @@ export default async function handler(req, res) {
       return;
     }
 
-    const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    const body = await readJsonBody(req);
 
     if (!userToken) {
       sendError(res, 401, 'AUTH_REQUIRED');

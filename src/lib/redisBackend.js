@@ -73,7 +73,7 @@ async function apiFetch(action, { method = 'GET', query = {}, body } = {}) {
 export async function isRedisBackendAvailable() {
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2000);
+    const timer = setTimeout(() => controller.abort(), 5000);
     const res = await fetch('/api/pollen?action=status', {
       cache: 'no-store',
       signal: controller.signal,

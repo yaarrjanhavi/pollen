@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getBackendMode } from '../lib/backend';
 import { sound } from '../lib/sound';
 import { CloseIcon, KeyIcon, ShareIcon } from './PixelIcons';
 
@@ -133,6 +134,9 @@ export default function SaveModal({
           </button>
           <p style={{ margin: 0, fontSize: 12, color: 'var(--burgundy-muted)' }}>
             Weather uses coarse location (~11 km) with Open-Meteo in memory only and never saves anything about you.
+          </p>
+          <p style={{ margin: 0, fontSize: 12, color: 'var(--burgundy-muted)' }}>
+            Storage: {getBackendMode() === 'redis' ? 'Upstash Redis' : getBackendMode() === 'supabase' ? 'Supabase' : 'Local browser'}
           </p>
           {reminderStatus && (
             <p style={{ margin: 0, fontSize: 12, color: 'var(--burgundy-muted)' }}>{reminderStatus}</p>

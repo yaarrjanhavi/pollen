@@ -6,6 +6,7 @@ import {
   answerDailyPrompt,
   clearLocalSession,
   fetchGardenState,
+  getBackendMode,
   getSavedRecoveryCode,
   sendPing,
   subscribeGarden,
@@ -89,12 +90,17 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
       setError('');
     } catch (err) {
       const detail = String(err?.message || err || '');
-      if (detail.includes('NOT_A_MEMBER')) {
+      if (detail.includes('NOT_A_MEMBER') || detail.includes('GARDEN_NOT_FOUND')) {
         clearLocalSession();
         onLeaveGarden();
         return;
       }
-      setError(detail ? `Could not load your garden right now (${detail}).` : 'Could not load your garden right now.');
+      const mode = getBackendMode();
+      setError(
+        detail
+          ? `Could not load your garden right now (${mode}: ${detail}).`
+          : `Could not load your garden right now (${mode}).`
+      );
     } finally {
       setLoading(false);
     }
