@@ -23,6 +23,7 @@ function mapErrorMessage(err) {
 
 export default function Onboarding({ inviteCode, onEnteredGarden, onClearInvite }) {
   const [mode, setMode] = useState(inviteCode ? 'join' : 'create'); // 'create' | 'join' | 'recover'
+  const [createStep, setCreateStep] = useState('welcome'); // 'welcome' | 'seed'
   const [name, setName] = useState('');
   const [plantType, setPlantType] = useState('cherry_blossom');
   const [recoveryInput, setRecoveryInput] = useState('');
@@ -203,6 +204,7 @@ export default function Onboarding({ inviteCode, onEnteredGarden, onClearInvite 
                     sound.unlock();
                     sound.playBlip();
                     onClearInvite();
+                    setCreateStep('welcome');
                     setMode('create');
                   }}
                 >
@@ -222,6 +224,7 @@ export default function Onboarding({ inviteCode, onEnteredGarden, onClearInvite 
                     sound.unlock();
                     sound.playBlip();
                     onClearInvite();
+                    setCreateStep('welcome');
                     setMode('create');
                   }}
                 >
@@ -267,20 +270,36 @@ export default function Onboarding({ inviteCode, onEnteredGarden, onClearInvite 
           </div>
         )}
 
-        {mode === 'create' && (
-          <form className="pixel-card" onSubmit={handleCreate}>
-            <div>
-              <h2 className="card-title">Plant a tiny shared garden</h2>
-              <p className="card-subtitle">
-                Pick a seed, add your name, and send the invite link to someone special. No signups needed.
-              </p>
+        {mode === 'create' && createStep === 'welcome' && (
+          <form
+            className="pixel-card"
+            onSubmit={(e) => {
+              e.preventDefault();
+              sound.unlock();
+              sound.playBlip();
+              if (!name.trim()) {
+                setError('Please enter your name to begin.');
+                return;
+              }
+              setError('');
+              setCreateStep('seed');
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <FlowerIcon size={36} />
+              <div>
+                <h2 className="card-title">Hi there, welcome to Pollen</h2>
+                <p className="card-subtitle">
+                  A tiny shared pixel garden for two. Water the same plant once a day and grow something together, no accounts needed.
+                </p>
+              </div>
             </div>
 
             {error && <div className="error-banner" role="alert">{error}</div>}
 
             <div className="field-group">
               <label className="pixel-label" htmlFor="creator-name-input">
-                Your name
+                First, what should we call you?
               </label>
               <input
                 id="creator-name-input"
@@ -291,8 +310,26 @@ export default function Onboarding({ inviteCode, onEnteredGarden, onClearInvite 
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
+                autoFocus
               />
             </div>
+
+            <button type="submit" className="btn-primary" disabled={!name.trim()}>
+              Next, choose a seed
+            </button>
+          </form>
+        )}
+
+        {mode === 'create' && createStep === 'seed' && (
+          <form className="pixel-card" onSubmit={handleCreate}>
+            <div>
+              <h2 className="card-title">Nice to meet you, {name.trim()}</h2>
+              <p className="card-subtitle">
+                Pick a tiny seed to plant. Right after, you can send the invite link to someone special.
+              </p>
+            </div>
+
+            {error && <div className="error-banner" role="alert">{error}</div>}
 
             <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
               <legend className="pixel-label" style={{ marginBottom: 8 }}>
@@ -323,9 +360,28 @@ export default function Onboarding({ inviteCode, onEnteredGarden, onClearInvite 
               </div>
             </fieldset>
 
-            <button type="submit" className="btn-primary" disabled={submitting || !name.trim()}>
-              {submitting ? 'Planting...' : 'Plant our garden'}
-            </button>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => {
+                  sound.unlock();
+                  sound.playBlip();
+                  setError('');
+                  setCreateStep('welcome');
+                }}
+              >
+                Back
+              </button>
+              <button
+                type="submit"
+                className="btn-primary"
+                style={{ flex: 1 }}
+                disabled={submitting || !name.trim()}
+              >
+                {submitting ? 'Planting...' : 'Plant our garden'}
+              </button>
+            </div>
           </form>
         )}
       </main>
