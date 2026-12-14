@@ -24,6 +24,7 @@ import {
   CloseIcon,
   KeyIcon,
   LeafIcon,
+  NoteIcon,
   ShareIcon,
   SoundOffIcon,
   SoundOnIcon,
@@ -265,12 +266,12 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
       const nextStage = getGrowthStage(res.garden.total_points);
       if (isDouble) {
         setTimeout(() => sound.playDoubleBloom(), 420);
-        showToast('Double water bloom! +2 points and golden pollen today.');
+        showToast('Double bloom! +2 points today');
       } else if (nextStage.stageIndex > prevStageIdx) {
         setTimeout(() => sound.playGrow(), 520);
-        showToast(`Your ${derived.plant.name} grew into a ${nextStage.label}!`);
+        showToast(`Grew into ${nextStage.label}!`);
       } else {
-        showToast('Watered for today. +1 growth point.');
+        showToast('Watered! +1 growth point');
       }
 
       await loadState();
@@ -440,17 +441,26 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
           {partner ? initialLetter(partner.name) : '?'}
         </div>
         <div className="partner-row-text">
-          <div className="partner-row-name">{partner ? partner.name : 'Waiting for partner'}</div>
+          <div className="partner-row-name">{partner ? partner.name : 'Partner'}</div>
           <div className="partner-row-sub">
             {partner
               ? partner.last_watered_at
                 ? `watered ${formatRelativeTime(partner.last_watered_at, nowTick)}`
                 : 'not yet today'
-              : 'share invite link'}
+              : `code: ${garden.invite_code}`}
           </div>
         </div>
-        <div className="partner-row-check" aria-label={partnerWateredToday ? 'Watered today' : 'Not yet today'}>
-          {partnerWateredToday ? (
+        <div className="partner-row-check" aria-label={partner ? (partnerWateredToday ? 'Watered today' : 'Not yet today') : 'Send invite'}>
+          {!partner ? (
+            <button
+              type="button"
+              className="btn-pink partner-invite-btn"
+              onClick={handleShareInvite}
+            >
+              <ShareIcon size={14} />
+              <span>INVITE</span>
+            </button>
+          ) : partnerWateredToday ? (
             <span className="check-done">
               <CheckIcon size={18} />
             </span>
@@ -555,7 +565,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
             </div>
             <button
               type="button"
-              className={`hud-pill hud-weather-btn ${weather ? 'active' : ''}`}
+              className={`hud-pill hud-weather-btn desktop-only-pill ${weather ? 'active' : ''}`}
               onClick={handleToggleWeather}
               disabled={weatherBusy}
               title="Match backdrop to your local weather (uses coarse location in memory only; nothing saved)"
@@ -572,16 +582,6 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
             </button>
           </div>
 
-          {!partner && (
-            <div className="hud-invite-pill">
-              <span>Invite: {garden.invite_code}</span>
-              <button type="button" className="btn-pink hud-mini-btn" onClick={handleShareInvite}>
-                <ShareIcon size={14} />
-                <span>Send to someone special</span>
-              </button>
-            </div>
-          )}
-
           {health.message && (
             <div className="hud-health-pill" role="status">
               {plant.name}: {health.message}
@@ -596,14 +596,13 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
             className="btn-icon hud-icon-btn"
             onClick={() => {
               sound.unlock();
-              const next = sound.setAmbientEnabled(!ambientOn);
-              setAmbientOn(next);
               sound.playBlip();
+              setShowLogSheet(true);
             }}
-            aria-label={ambientOn ? 'Nature breeze on' : 'Nature breeze off'}
-            aria-pressed={ambientOn}
+            aria-label="Open garden log and today's question"
+            title="Garden log & question"
           >
-            <LeafIcon size={17} color={ambientOn ? '#5c5530' : '#9c9286'} />
+            <NoteIcon size={17} />
           </button>
           <button
             type="button"
@@ -632,38 +631,23 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
           </button>
         </div>
 
-        {/* Floating wooden sign note over the meadow */}
-        <button
-          type="button"
-          className="wooden-sign-card"
-          onClick={() => {
-            sound.unlock();
-            sound.playBlip();
-            setShowNoteModal(true);
-          }}
-        >
-          <div className="wooden-sign-meta">
-            {latestNote
-              ? `${latestNoteAuthor.toUpperCase()} · ${formatRelativeTime(latestNote.created_at, nowTick).toUpperCase()}`
-              : 'GARDEN SIGN'}
-          </div>
-          <div className="wooden-sign-body">
-            {latestNote ? latestNote.body : 'Tap to leave a tiny note'}
-          </div>
-        </button>
-
-        {/* Mobile quick button to open Garden Log & Today's Question sheet */}
-        <button
-          type="button"
-          className="mobile-log-pill"
-          onClick={() => {
-            sound.unlock();
-            sound.playBlip();
-            setShowLogSheet(true);
-          }}
-        >
-          Log &amp; Question
-        </button>
+        {/* Floating wooden sign note over the meadow (shown only when a note exists) */}
+        {latestNote && (
+          <button
+            type="button"
+            className="wooden-sign-card"
+            onClick={() => {
+              sound.unlock();
+              sound.playBlip();
+              setShowNoteModal(true);
+            }}
+          >
+            <div className="wooden-sign-meta">
+              {`${latestNoteAuthor.toUpperCase()} · ${formatRelativeTime(latestNote.created_at, nowTick).toUpperCase()}`}
+            </div>
+            <div className="wooden-sign-body">{latestNote.body}</div>
+          </button>
+        )}
 
         {/* Desktop top-right floating GARDEN LOG + TODAY'S QUESTION card */}
         <aside className="desktop-floating-log" aria-label="Garden log and today's question">
@@ -840,6 +824,13 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
           hasPartner={Boolean(partner)}
           recoveryCode={getSavedRecoveryCode()}
           weather={weather}
+          ambientOn={ambientOn}
+          onToggleAmbient={() => {
+            sound.unlock();
+            const next = sound.setAmbientEnabled(!ambientOn);
+            setAmbientOn(next);
+            sound.playBlip();
+          }}
           onToggleWeather={handleToggleWeather}
           onShareInvite={handleShareInvite}
           onDownloadCard={handleDownloadCard}

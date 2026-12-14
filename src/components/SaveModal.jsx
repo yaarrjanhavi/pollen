@@ -10,6 +10,8 @@ export default function SaveModal({
   hasPartner,
   recoveryCode,
   weather,
+  ambientOn,
+  onToggleAmbient,
   onToggleWeather,
   onShareInvite,
   onDownloadCard,
@@ -128,6 +130,9 @@ export default function SaveModal({
           </button>
           <button type="button" className="btn-ghost" onClick={toggleReminder}>
             {reminderOn ? 'Daily browser reminder: On' : 'Daily browser reminder: Off'}
+          </button>
+          <button type="button" className="btn-ghost" onClick={onToggleAmbient}>
+            {ambientOn ? 'Nature breeze sound: On' : 'Nature breeze sound: Off'}
           </button>
           <button type="button" className="btn-ghost" onClick={onToggleWeather}>
             {weather ? `Local weather sky: ${weather.label} (Turn off)` : 'Match sky to local weather'}

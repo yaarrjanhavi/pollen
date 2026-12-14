@@ -391,8 +391,15 @@ button:disabled {
   border: 3px solid var(--burgundy);
 }
 
-.hud-weather-btn.active {
-  background: var(--sky);
+.desktop-only-pill {
+  display: none;
+}
+
+.partner-invite-btn {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .hud-progress-pill {
@@ -802,7 +809,7 @@ button:disabled {
 
 .toast-live {
   position: fixed;
-  top: 72px;
+  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 60;
@@ -812,9 +819,9 @@ button:disabled {
   box-shadow: 4px 4px 0 var(--burgundy-shadow);
   padding: 8px 14px;
   font-family: var(--font-pixel);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
-  max-width: 92vw;
+  max-width: 90vw;
   text-align: center;
 }
 
@@ -857,8 +864,15 @@ button:disabled {
     width: 170px;
   }
 
-  .hud-mobile-actions,
-  .mobile-log-pill {
+  .desktop-only-pill {
+    display: inline-flex;
+  }
+
+  .hud-weather-btn.active {
+    background: var(--sky);
+  }
+
+  .hud-mobile-actions {
     display: none;
   }
 
@@ -940,7 +954,7 @@ button:disabled {
     left: 50%;
     transform: translateX(-50%);
     bottom: 24px;
-    width: min(820px, calc(100% - 48px));
+    width: min(860px, calc(100% - 48px));
     background: var(--sand);
     border: 3px solid var(--burgundy);
     box-shadow: 6px 6px 0 var(--burgundy-shadow);
@@ -951,8 +965,8 @@ button:disabled {
   }
 
   .dock-partners-col {
-    flex: 1 1 240px;
-    min-width: 240px;
+    flex: 1 1 300px;
+    min-width: 280px;
   }
 
   .dock-water-col {
