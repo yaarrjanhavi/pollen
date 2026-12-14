@@ -19,6 +19,16 @@ export const WEATHER_LABELS = {
   thunder: 'STORM',
 };
 
+export const WEATHER_OPTIONS = [
+  { id: 'live', label: 'Live weather', condition: 'clear' },
+  { id: 'clear', label: 'Clear', condition: 'clear' },
+  { id: 'cloudy', label: 'Cloudy', condition: 'cloudy' },
+  { id: 'mist', label: 'Mist', condition: 'mist' },
+  { id: 'rain', label: 'Rain', condition: 'rain' },
+  { id: 'snow', label: 'Snow', condition: 'snow' },
+  { id: 'thunder', label: 'Storm', condition: 'thunder' },
+];
+
 /**
  * Maps WMO weather interpretation codes from Open-Meteo to pixel-garden weather conditions.
  */

@@ -383,12 +383,73 @@ button:disabled {
   align-items: center;
 }
 
+.hud-weather-wrap {
+  position: relative;
+  align-items: center;
+}
+
 .hud-weather-btn {
   min-height: 44px;
   gap: 6px;
   background: var(--sand);
   color: var(--burgundy);
   border: 3px solid var(--burgundy);
+  cursor: pointer;
+}
+
+.hud-weather-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 196px;
+  background: var(--sand);
+  border: 3px solid var(--burgundy);
+  box-shadow: 4px 4px 0 var(--burgundy-shadow);
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 25;
+  pointer-events: auto;
+}
+
+.hud-weather-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--burgundy);
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hud-weather-option:hover,
+.hud-weather-option:focus-visible {
+  background: var(--pink);
+  border-color: var(--burgundy);
+  outline: none;
+}
+
+.hud-weather-option.selected {
+  background: var(--sky);
+  border-color: var(--burgundy);
+}
+
+.hud-weather-divider {
+  height: 2px;
+  background: #c9bcae;
+  margin: 2px 4px;
+}
+
+.pixel-select {
+  cursor: pointer;
+  min-height: 44px;
 }
 
 .desktop-only-pill {
@@ -941,6 +1002,10 @@ button:disabled {
 
   .desktop-only-pill {
     display: inline-flex;
+  }
+
+  .hud-weather-wrap {
+    pointer-events: auto;
   }
 
   .hud-weather-btn.active {

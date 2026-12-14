@@ -15,7 +15,12 @@ import {
 import { downloadGardenShareCard } from '../lib/shareCard';
 import { sound } from '../lib/sound';
 import { formatRelativeTime, getLocalDateString, getTimeOfDay } from '../lib/time';
-import { fetchLocalWeather, isGeolocationGranted } from '../lib/weather';
+import {
+  WEATHER_LABELS,
+  WEATHER_OPTIONS,
+  fetchLocalWeather,
+  isGeolocationGranted,
+} from '../lib/weather';
 import GardenCanvas from './GardenCanvas';
 import GardenLog from './GardenLog';
 import NoteModal from './NoteModal';
@@ -53,6 +58,8 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
   // Ephemeral in-memory weather only (never persisted to storage or database).
   const [weather, setWeather] = useState(null);
   const [weatherBusy, setWeatherBusy] = useState(false);
+  const [weatherMenuOpen, setWeatherMenuOpen] = useState(false);
+  const weatherMenuRef = useRef(null);
 
   const [activeEffect, setActiveEffect] = useState(null);
   const [puffs, setPuffs] = useState([]);
@@ -130,7 +137,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
       if (!granted || cancelled) return;
       fetchLocalWeather()
         .then((w) => {
-          if (!cancelled) setWeather(w);
+          if (!cancelled) setWeather({ ...w, source: 'live' });
         })
         .catch(() => {
           // Silently fall back to time-of-day sky
@@ -341,31 +348,54 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
     }
   };
 
-  const handleToggleWeather = async () => {
+  const handleSelectWeather = async (optionId) => {
     sound.unlock();
     sound.playBlip();
-    if (weather) {
-      setWeather(null);
-      showToast('Local weather off (no location saved).');
+    setWeatherMenuOpen(false);
+
+    if (optionId !== 'live') {
+      const cond = WEATHER_LABELS[optionId] ? optionId : 'clear';
+      setWeather({ condition: cond, label: WEATHER_LABELS[cond], source: 'manual' });
+      const chosen = WEATHER_OPTIONS.find((o) => o.id === cond);
+      showToast(`Weather sky: ${(chosen?.label || cond).toLowerCase()}.`);
       return;
     }
+
     if (weatherBusy) return;
     setWeatherBusy(true);
     try {
       const next = await fetchLocalWeather();
-      setWeather(next);
-      showToast(`Local sky: ${next.label.toLowerCase()} (nothing saved).`);
+      setWeather({ ...next, source: 'live' });
+      showToast(`Live weather: ${next.label.toLowerCase()} (nothing saved).`);
     } catch (err) {
       const msg = String(err?.message || '');
       if (msg.includes('GEOLOCATION_DENIED')) {
-        showToast('Location permission off, using local time sky.');
+        showToast('Location permission off. Pick any sky from the list.');
       } else {
-        showToast('Could not read local weather right now.');
+        showToast('Could not read live weather right now.');
       }
     } finally {
       setWeatherBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!weatherMenuOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (weatherMenuRef.current && !weatherMenuRef.current.contains(e.target)) {
+        setWeatherMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setWeatherMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [weatherMenuOpen]);
 
   const handleDownloadCard = async () => {
     if (!state || !derived) return;
@@ -566,23 +596,60 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
                 <div className="progress-fill" style={{ width: `${progressPct}%` }} />
               </div>
             </div>
-            <button
-              type="button"
-              className={`hud-pill hud-weather-btn desktop-only-pill ${weather ? 'active' : ''}`}
-              onClick={handleToggleWeather}
-              disabled={weatherBusy}
-              title="Match backdrop to your local weather (uses coarse location in memory only; nothing saved)"
-              aria-pressed={Boolean(weather)}
-            >
-              <WeatherIcon condition={weather?.condition || 'clear'} size={14} />
-              <span>
-                {weatherBusy
-                  ? 'SKY: ...'
-                  : weather
-                  ? `SKY: ${weather.label}`
-                  : 'LOCAL SKY'}
-              </span>
-            </button>
+            <div className="hud-weather-wrap desktop-only-pill" ref={weatherMenuRef}>
+              <button
+                type="button"
+                className={`hud-pill hud-weather-btn ${weather?.source === 'live' ? 'active' : ''}`}
+                onClick={() => {
+                  sound.unlock();
+                  sound.playBlip();
+                  setWeatherMenuOpen((prev) => !prev);
+                }}
+                disabled={weatherBusy}
+                title="Choose garden weather or live local weather"
+                aria-haspopup="menu"
+                aria-expanded={weatherMenuOpen}
+              >
+                <WeatherIcon condition={weather?.condition || 'clear'} size={14} />
+                <span>
+                  {weatherBusy
+                    ? 'SKY: ...'
+                    : weather?.source === 'live'
+                    ? `LIVE: ${weather.label}`
+                    : weather
+                    ? `SKY: ${weather.label}`
+                    : 'WEATHER'}
+                </span>
+                <ChevronDownIcon size={12} />
+              </button>
+
+              {weatherMenuOpen && (
+                <div className="hud-weather-menu" role="menu" aria-label="Garden weather options">
+                  {WEATHER_OPTIONS.map((opt, idx) => {
+                    const selected =
+                      opt.id === 'live'
+                        ? weather?.source === 'live'
+                        : weather?.source !== 'live' && (weather?.condition || 'clear') === opt.id;
+                    return (
+                      <React.Fragment key={opt.id}>
+                        <button
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={selected}
+                          className={`hud-weather-option ${selected ? 'selected' : ''}`}
+                          onClick={() => handleSelectWeather(opt.id)}
+                        >
+                          <WeatherIcon condition={opt.condition} size={14} />
+                          <span style={{ flex: 1, textAlign: 'left' }}>{opt.label}</span>
+                          {selected && <CheckIcon size={13} />}
+                        </button>
+                        {idx === 0 && <div className="hud-weather-divider" role="separator" />}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
           {health.message && (
@@ -861,6 +928,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
           hasPartner={Boolean(partner)}
           recoveryCode={getSavedRecoveryCode()}
           weather={weather}
+          weatherBusy={weatherBusy}
           ambientOn={ambientOn}
           onToggleAmbient={() => {
             sound.unlock();
@@ -868,7 +936,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
             setAmbientOn(next);
             sound.playBlip();
           }}
-          onToggleWeather={handleToggleWeather}
+          onSelectWeather={handleSelectWeather}
           onShareInvite={handleShareInvite}
           onDownloadCard={handleDownloadCard}
           onLeaveBrowser={() => {

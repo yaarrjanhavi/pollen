@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { getBackendMode } from '../lib/backend';
 import { sound } from '../lib/sound';
+import { WEATHER_OPTIONS } from '../lib/weather';
 import { CloseIcon, KeyIcon, ShareIcon } from './PixelIcons';
 
 const REMINDER_KEY = 'pollen_daily_reminder';
@@ -10,9 +11,10 @@ export default function SaveModal({
   hasPartner,
   recoveryCode,
   weather,
+  weatherBusy,
   ambientOn,
   onToggleAmbient,
-  onToggleWeather,
+  onSelectWeather,
   onShareInvite,
   onDownloadCard,
   onLeaveBrowser,
@@ -134,9 +136,26 @@ export default function SaveModal({
           <button type="button" className="btn-ghost" onClick={onToggleAmbient}>
             {ambientOn ? 'Nature breeze sound: On' : 'Nature breeze sound: Off'}
           </button>
-          <button type="button" className="btn-ghost" onClick={onToggleWeather}>
-            {weather ? `Local weather sky: ${weather.label} (Turn off)` : 'Match sky to local weather'}
-          </button>
+          <div className="field-group" style={{ marginTop: 4 }}>
+            <label className="pixel-label" htmlFor="save-weather-select">
+              Sky weather
+            </label>
+            <select
+              id="save-weather-select"
+              className="pixel-input pixel-select"
+              value={weather?.source === 'live' ? 'live' : weather?.condition || 'clear'}
+              disabled={weatherBusy}
+              onChange={(e) => onSelectWeather(e.target.value)}
+            >
+              {WEATHER_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.id === 'live' && weather?.source === 'live'
+                    ? `Live weather (${weather.label})`
+                    : opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <p style={{ margin: 0, fontSize: 12, color: 'var(--burgundy-muted)' }}>
             Weather uses coarse location (~11 km) with Open-Meteo in memory only and never saves anything about you.
           </p>
