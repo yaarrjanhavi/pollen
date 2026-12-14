@@ -91,18 +91,18 @@ export default function GardenLog({
         )}
 
         <div className="today-question-card">
-          <div className="pixel-label" style={{ fontSize: 12 }}>
+          <div className="pixel-label" style={{ fontSize: 10 }}>
             TODAY&apos;S QUESTION
           </div>
-          <p style={{ margin: '4px 0 0', fontSize: 15, color: 'var(--sand)', lineHeight: 1.3 }}>
+          <p style={{ margin: '6px 0 0', fontSize: 24, color: 'var(--burgundy)', lineHeight: 1.05 }}>
             {promptQuestion}
           </p>
 
           {todaysPrompts.length > 0 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
               {todaysPrompts.map((ans) => (
-                <div key={ans.id} style={{ fontSize: 13, color: 'var(--text-primary)' }}>
-                  <strong style={{ color: 'var(--pink)' }}>
+                <div key={ans.id} style={{ fontSize: 20, color: 'var(--burgundy)' }}>
+                  <strong style={{ color: 'var(--burgundy-muted)' }}>
                     {ans.member_id === me.id ? 'You' : memberNameById[ans.member_id]}:
                   </strong>{' '}
                   {ans.body}
@@ -119,7 +119,7 @@ export default function GardenLog({
               <input
                 id="desktop-prompt-input"
                 className="pixel-input"
-                style={{ minHeight: 40, fontSize: 14, padding: '6px 10px' }}
+                style={{ minHeight: 44, fontSize: 22, padding: '0 10px' }}
                 type="text"
                 maxLength={100}
                 placeholder="type one line..."
@@ -128,8 +128,8 @@ export default function GardenLog({
               />
               <button
                 type="submit"
-                className="btn-pink"
-                style={{ minHeight: 40, padding: '6px 12px', fontSize: 13 }}
+                className="btn-ghost"
+                style={{ minHeight: 44, padding: '0 12px', fontSize: 20 }}
                 disabled={busyPrompt || !promptText.trim()}
               >
                 Send
@@ -150,7 +150,7 @@ export default function GardenLog({
             Today&apos;s question
           </h3>
         </div>
-        <p style={{ margin: 0, fontSize: 16, color: 'var(--text-primary)' }}>{promptQuestion}</p>
+        <p style={{ margin: 0, fontSize: 22, color: 'var(--burgundy)' }}>{promptQuestion}</p>
 
         {todaysPrompts.length > 0 && (
           <ul className="notes-list">
@@ -250,7 +250,7 @@ export default function GardenLog({
         <h3 id="milestones-heading" className="pixel-label" style={{ margin: 0 }}>
           Garden keepsakes
         </h3>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>
+        <p style={{ margin: 0, fontSize: 20, color: 'var(--burgundy-muted)' }}>
           Unlocked permanently when your shared streak hits 7, 14, and 30 days.
         </p>
         <ul className="notes-list">
@@ -261,13 +261,13 @@ export default function GardenLog({
                 key={dec.id}
                 className="note-item"
                 style={{
-                  background: unlocked ? 'rgba(242, 201, 76, 0.14)' : 'var(--surface)',
-                  borderColor: unlocked ? 'rgba(242, 201, 76, 0.45)' : undefined,
+                  background: unlocked ? '#f6efd2' : 'var(--sand)',
+                  borderColor: unlocked ? 'var(--burgundy)' : undefined,
                   opacity: unlocked ? 1 : 0.78,
                 }}
               >
                 <div className="note-meta">
-                  <span style={{ fontWeight: 'bold', color: unlocked ? 'var(--pollen)' : 'var(--sand)' }}>
+                  <span style={{ fontWeight: 'bold', color: 'var(--burgundy)' }}>
                     {dec.name}
                   </span>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -275,7 +275,7 @@ export default function GardenLog({
                     {unlocked ? 'Unlocked' : `${dec.milestoneDays}d streak`}
                   </span>
                 </div>
-                <p className="note-body" style={{ fontSize: 14, color: 'var(--text-muted)' }}>
+                <p className="note-body" style={{ fontSize: 20, color: 'var(--burgundy-muted)' }}>
                   {dec.description}
                 </p>
               </li>

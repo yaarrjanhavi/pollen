@@ -20,7 +20,6 @@ import NoteModal from './NoteModal';
 import {
   CheckIcon,
   CloseIcon,
-  FlowerIcon,
   KeyIcon,
   LeafIcon,
   ShareIcon,
@@ -465,11 +464,10 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
           canvasRefExternal={canvasRef}
         />
 
-        {/* Top-left HUD (Pollen + Streak + Bloom progress) */}
+        {/* Top-left HUD (POLLEN + Streak + Bloom progress) */}
         <header className="hud-top-left">
           <div className="hud-brand-group">
-            <FlowerIcon size={22} />
-            <h1 className="brand-wordmark">Pollen</h1>
+            <h1 className="hud-title-pixel">POLLEN</h1>
           </div>
 
           <div className="hud-badges-row">
@@ -518,7 +516,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
             aria-label={ambientOn ? 'Nature breeze on' : 'Nature breeze off'}
             aria-pressed={ambientOn}
           >
-            <LeafIcon size={17} color={ambientOn ? '#98a376' : '#8a7f7a'} />
+            <LeafIcon size={17} color={ambientOn ? '#5c5530' : '#9c9286'} />
           </button>
           <button
             type="button"
@@ -531,7 +529,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
             aria-label={muted ? 'Unmute sound' : 'Mute sound'}
             aria-pressed={muted}
           >
-            {muted ? <SoundOffIcon size={17} /> : <SoundOnIcon size={17} />}
+            {muted ? <SoundOffIcon size={20} /> : <SoundOnIcon size={20} />}
           </button>
           <button
             type="button"
@@ -583,7 +581,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
         {/* Desktop top-right floating GARDEN LOG + TODAY'S QUESTION card */}
         <aside className="desktop-floating-log" aria-label="Garden log and today's question">
           <div className="floating-log-header">
-            <span className="pixel-label" style={{ fontSize: 13 }}>
+            <span className="pixel-label" style={{ fontSize: 12 }}>
               GARDEN LOG
             </span>
             <div style={{ display: 'flex', gap: 6 }}>
@@ -600,7 +598,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
                 aria-pressed={ambientOn}
                 title="Toggle ambient breeze"
               >
-                <LeafIcon size={16} color={ambientOn ? '#98a376' : '#8a7f7a'} />
+                <LeafIcon size={16} color={ambientOn ? '#5c5530' : '#9c9286'} />
               </button>
               <button
                 type="button"
@@ -614,7 +612,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
                 aria-pressed={muted}
                 title={muted ? 'Unmute' : 'Mute'}
               >
-                {muted ? <SoundOffIcon size={16} /> : <SoundOnIcon size={16} />}
+                {muted ? <SoundOffIcon size={20} /> : <SoundOnIcon size={20} />}
               </button>
               <button
                 type="button"

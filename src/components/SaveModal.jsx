@@ -82,10 +82,9 @@ export default function SaveModal({
           </button>
         </div>
 
-        {/* Save My Garden recovery code */}
         <div className="field-group">
           <span className="pixel-label">Save my garden code</span>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>
+          <p style={{ margin: 0, fontSize: 20, color: 'var(--burgundy-muted)' }}>
             Keep this private code somewhere safe. It lets you get back into your garden if you clear your browser.
           </p>
           <div className="code-box">{recoveryCode || 'Saved in this browser'}</div>
@@ -100,7 +99,7 @@ export default function SaveModal({
         {!hasPartner && (
           <div className="field-group">
             <span className="pixel-label">Invite your partner</span>
-            <div className="code-box" style={{ fontSize: 13 }}>
+            <div className="code-box" style={{ fontSize: 10 }}>
               {inviteUrl}
             </div>
             <button type="button" className="btn-pink" onClick={onShareInvite}>
@@ -122,17 +121,17 @@ export default function SaveModal({
               onDownloadCard();
             }}
           >
-            Save garden postcard
+            Save pixel garden postcard
           </button>
           <button type="button" className="btn-ghost" onClick={toggleReminder}>
             {reminderOn ? 'Daily browser reminder: On' : 'Daily browser reminder: Off'}
           </button>
           {reminderStatus && (
-            <p style={{ margin: 0, fontSize: 14, color: 'var(--text-muted)' }}>{reminderStatus}</p>
+            <p style={{ margin: 0, fontSize: 19, color: 'var(--burgundy-muted)' }}>{reminderStatus}</p>
           )}
         </div>
 
-        <hr style={{ border: 0, borderTop: '1px solid var(--border-subtle)', width: '100%' }} />
+        <hr style={{ border: 0, borderTop: '2px dashed var(--moss)', width: '100%' }} />
 
         <button
           type="button"

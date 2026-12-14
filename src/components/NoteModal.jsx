@@ -65,7 +65,7 @@ export default function NoteModal({ latestNote, latestAuthorName, onSave, onClos
             autoFocus
           />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>{text.length}/80</span>
+            <span style={{ fontSize: 19, color: 'var(--burgundy-muted)' }}>{text.length}/80</span>
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" className="btn-ghost" onClick={onClose}>
                 Cancel

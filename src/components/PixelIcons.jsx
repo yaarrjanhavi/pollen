@@ -1,180 +1,228 @@
 import React from 'react';
 
 const baseProps = {
+  shapeRendering: 'crispEdges',
   'aria-hidden': true,
 };
 
-export function FlowerIcon({ size = 22, className = '' }) {
+export function FlowerIcon({ size = 20, className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <path d="M12 13v8" stroke="#98a376" strokeWidth="2.2" strokeLinecap="round" />
-      <path d="M12 18c-3 0-4.5-1.6-4.5-1.6s1.5-1.6 4.5-.8" fill="#98a376" />
-      <path d="M12 19c3 0 4.5-1.6 4.5-1.6s-1.5-1.6-4.5-.8" fill="#98a376" />
-      <circle cx="12" cy="6.5" r="3" fill="#deb3b3" />
-      <circle cx="8.2" cy="9.4" r="3" fill="#deb3b3" />
-      <circle cx="15.8" cy="9.4" r="3" fill="#deb3b3" />
-      <circle cx="9.6" cy="13" r="2.8" fill="#e8c5c5" />
-      <circle cx="14.4" cy="13" r="2.8" fill="#e8c5c5" />
-      <circle cx="12" cy="10" r="2.4" fill="#f2c94c" />
+    <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+      <rect x="7" y="9" width="2" height="6" fill="#5c5530" />
+      <rect x="5" y="11" width="2" height="2" fill="#5c5530" />
+      <rect x="9" y="12" width="2" height="2" fill="#5c5530" />
+      <rect x="6" y="2" width="4" height="2" fill="#deb3b3" />
+      <rect x="6" y="7" width="4" height="2" fill="#deb3b3" />
+      <rect x="3" y="4" width="3" height="3" fill="#deb3b3" />
+      <rect x="10" y="4" width="3" height="3" fill="#deb3b3" />
+      <rect x="5" y="3" width="6" height="5" fill="#deb3b3" />
+      <rect x="6" y="1" width="4" height="1" fill="#4f0816" />
+      <rect x="2" y="4" width="1" height="3" fill="#4f0816" />
+      <rect x="13" y="4" width="1" height="3" fill="#4f0816" />
+      <rect x="7" y="4" width="2" height="3" fill="#f2c94c" />
+      <rect x="6" y="5" width="4" height="1" fill="#f2c94c" />
     </svg>
   );
 }
 
-export function WaterCanIcon({ size = 20, className = '' }) {
+// Exact watering can icon from sample HTML
+export function WaterCanIcon({ size = 24, className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <path
-        d="M8 9V6.5a3.5 3.5 0 0 1 7 0V9"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <rect x="6" y="9" width="10" height="9" rx="3" fill="currentColor" opacity="0.22" stroke="currentColor" strokeWidth="1.9" />
-      <path d="M16 14l4.5-3.5M19.5 9.5l2 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M21 15.5c0 1.1-.8 2-1.5 2s-1.5-.9-1.5-2c0-.9 1.5-2.5 1.5-2.5s1.5 1.6 1.5 2.5z" fill="#bac9cf" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={className} {...baseProps}>
+      <rect x="4" y="10" width="12" height="9" />
+      <rect x="16" y="12" width="2" height="2" />
+      <rect x="18" y="10" width="2" height="2" />
+      <rect x="20" y="8" width="2" height="2" />
+      <rect x="2" y="11" width="2" height="6" />
+      <rect x="6" y="7" width="8" height="2" />
+      <rect x="5" y="8" width="2" height="2" />
+      <rect x="13" y="8" width="2" height="2" />
+    </svg>
+  );
+}
+
+// Exact pixel checkmark from sample HTML
+export function CheckIcon({ size = 20, className = '' }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="currentColor" className={className} {...baseProps}>
+      <rect x="3" y="10" width="3" height="3" />
+      <rect x="6" y="13" width="3" height="3" />
+      <rect x="9" y="10" width="3" height="3" />
+      <rect x="12" y="7" width="3" height="3" />
+      <rect x="15" y="4" width="3" height="3" />
     </svg>
   );
 }
 
 export function HeartIcon({ size = 18, color = 'currentColor', className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <path
-        d="M12 20.2s-7-4.5-8.8-8.7C1.9 8.4 3.8 5 7.2 5c2 0 3.7 1.1 4.8 2.7C13.1 6.1 14.8 5 16.8 5c3.4 0 5.3 3.4 4 6.5-1.8 4.2-8.8 8.7-8.8 8.7z"
-        fill={color}
-      />
+    <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+      <rect x="3" y="3" width="3" height="2" fill={color} />
+      <rect x="10" y="3" width="3" height="2" fill={color} />
+      <rect x="2" y="4" width="5" height="4" fill={color} />
+      <rect x="9" y="4" width="5" height="4" fill={color} />
+      <rect x="6" y="5" width="4" height="4" fill={color} />
+      <rect x="3" y="8" width="10" height="2" fill={color} />
+      <rect x="5" y="10" width="6" height="2" fill={color} />
+      <rect x="7" y="12" width="2" height="2" fill={color} />
     </svg>
   );
 }
 
 export function SparkleIcon({ size = 18, color = '#f2c94c', className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <path
-        d="M12 2.5c.6 4.8 4.2 8.4 9 9-4.8.6-8.4 4.2-9 9-.6-4.8-4.2-8.4-9-9 4.8-.6 8.4-4.2 9-9z"
-        fill={color}
-      />
+    <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+      <rect x="7" y="1" width="2" height="14" fill={color} />
+      <rect x="1" y="7" width="14" height="2" fill={color} />
+      <rect x="5" y="5" width="6" height="6" fill={color} />
+      <rect x="7" y="7" width="2" height="2" fill="#ebe1d8" />
     </svg>
   );
 }
 
 export function NoteIcon({ size = 18, className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <rect x="4" y="3.5" width="16" height="17" rx="3.5" stroke="currentColor" strokeWidth="1.9" />
-      <path d="M8 9h8M8 13h8M8 17h5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+      <rect x="2" y="2" width="12" height="12" fill="currentColor" />
+      <rect x="3" y="3" width="10" height="10" fill="#ebe1d8" />
+      <rect x="5" y="5" width="6" height="1" fill="currentColor" />
+      <rect x="5" y="7" width="6" height="1" fill="currentColor" />
+      <rect x="5" y="9" width="4" height="1" fill="currentColor" />
     </svg>
   );
 }
 
-export function SoundOnIcon({ size = 18, className = '' }) {
+// Sound icon matching sample HTML
+export function SoundOnIcon({ size = 22, className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <path
-        d="M4 9.5h3.5L12 5.5v13l-4.5-4H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"
-        fill="currentColor"
-      />
-      <path d="M15.5 8.8a4.5 4.5 0 0 1 0 6.4M18.3 6.2a8.2 8.2 0 0 1 0 11.6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M4 9v6h4l5 4V5L8 9z" />
+      <path d="M16 9a4 4 0 0 1 0 6" />
+      <path d="M19 6a8 8 0 0 1 0 12" />
     </svg>
   );
 }
 
-export function SoundOffIcon({ size = 18, className = '' }) {
+export function SoundOffIcon({ size = 22, className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <path
-        d="M4 9.5h3.5L12 5.5v13l-4.5-4H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1z"
-        fill="currentColor"
-      />
-      <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M4 9v6h4l5 4V5L8 9z" />
+      <path d="M17 9l4 6M21 9l-4 6" />
     </svg>
   );
 }
 
 export function ShareIcon({ size = 18, className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <path d="M12 15V4m0 0l-4 4m4-4l4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+      <rect x="7" y="2" width="2" height="8" fill="currentColor" />
+      <rect x="5" y="4" width="2" height="2" fill="currentColor" />
+      <rect x="9" y="4" width="2" height="2" fill="currentColor" />
+      <rect x="3" y="9" width="2" height="4" fill="currentColor" />
+      <rect x="11" y="9" width="2" height="4" fill="currentColor" />
+      <rect x="3" y="12" width="10" height="2" fill="currentColor" />
     </svg>
   );
 }
 
 export function KeyIcon({ size = 18, className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <circle cx="8" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
-      <path d="M12 12h9m-3 0v3m3-3v2.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+      <rect x="2" y="5" width="5" height="6" fill="currentColor" />
+      <rect x="3" y="6" width="3" height="4" fill="#ebe1d8" />
+      <rect x="7" y="7" width="7" height="2" fill="currentColor" />
+      <rect x="10" y="9" width="2" height="2" fill="currentColor" />
+      <rect x="13" y="9" width="1" height="3" fill="currentColor" />
     </svg>
   );
 }
 
-export function CloseIcon({ size = 18, className = '' }) {
+export function CloseIcon({ size = 16, className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+      <rect x="3" y="3" width="2" height="2" fill="currentColor" />
+      <rect x="11" y="3" width="2" height="2" fill="currentColor" />
+      <rect x="5" y="5" width="2" height="2" fill="currentColor" />
+      <rect x="9" y="5" width="2" height="2" fill="currentColor" />
+      <rect x="7" y="7" width="2" height="2" fill="currentColor" />
+      <rect x="5" y="9" width="2" height="2" fill="currentColor" />
+      <rect x="9" y="9" width="2" height="2" fill="currentColor" />
+      <rect x="3" y="11" width="2" height="2" fill="currentColor" />
+      <rect x="11" y="11" width="2" height="2" fill="currentColor" />
     </svg>
   );
 }
 
-export function CheckIcon({ size = 16, className = '' }) {
+export function LeafIcon({ size = 16, color = '#5c5530', className = '' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 16 16" className={className} {...baseProps}>
+      <rect x="8" y="2" width="5" height="2" fill={color} />
+      <rect x="6" y="4" width="7" height="4" fill={color} />
+      <rect x="4" y="6" width="7" height="4" fill={color} />
+      <rect x="3" y="10" width="4" height="2" fill={color} />
+      <rect x="2" y="12" width="2" height="2" fill="#4f0816" />
     </svg>
   );
 }
 
-export function LeafIcon({ size = 16, color = '#98a376', className = '' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} {...baseProps}>
-      <path d="M19 5c-6.5 0-12 4.2-12 11.5 5.8 0 12-4 12-11.5z" fill={color} />
-      <path d="M5 19c2.5-3 6-6.5 11-9.5" stroke="#1b1826" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-}
+export function SeedPreviewSprite({ plantType, size = 40 }) {
+  const palettes = {
+    cherry_blossom: { pot: '#9b6b56', main: '#deb3b3', hi: '#fff0f3', stem: '#5c5530' },
+    sunflower: { pot: '#a66d46', main: '#f2c94c', hi: '#fae38c', stem: '#5c5530' },
+    tulip: { pot: '#8d715c', main: '#d97b86', hi: '#f2bfc4', stem: '#536136' },
+    cactus: { pot: '#b87654', main: '#556e43', hi: '#e89098', stem: '#769160' },
+    bonsai: { pot: '#5c666b', main: '#768c54', hi: '#9eb376', stem: '#4f2f24' },
+  };
+  const p = palettes[plantType] || palettes.cherry_blossom;
 
-export function SeedPreviewSprite({ plantType, size = 46 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      {/* Cozy rounded pot */}
-      <path d="M15 32h18l-2 10a2 2 0 0 1-2 1.6H19a2 2 0 0 1-2-1.6L15 32z" fill="#8f5d49" />
-      <rect x="13" y="29" width="22" height="4" rx="2" fill="#a87059" />
-
+    <svg width={size} height={size} viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
+      <rect x="4" y="11" width="8" height="4" fill={p.pot} />
+      <rect x="3" y="10" width="10" height="1" fill={p.pot} />
       {plantType === 'cactus' ? (
         <>
-          <rect x="20" y="13" width="8" height="17" rx="4" fill="#6b8f5e" />
-          <path d="M20 22h-3a2.5 2.5 0 0 1-2.5-2.5V18" stroke="#6b8f5e" strokeWidth="3.5" strokeLinecap="round" />
-          <path d="M28 20h3a2.5 2.5 0 0 0 2.5-2.5V16" stroke="#6b8f5e" strokeWidth="3.5" strokeLinecap="round" />
-          <circle cx="24" cy="11" r="3" fill="#e89098" />
+          <rect x="6" y="4" width="4" height="6" fill={p.main} />
+          <rect x="4" y="6" width="2" height="2" fill={p.main} />
+          <rect x="10" y="5" width="2" height="2" fill={p.main} />
+          <rect x="7" y="2" width="2" height="2" fill={p.hi} />
         </>
       ) : plantType === 'bonsai' ? (
         <>
-          <path d="M24 30c0-5-3-7-2-11" stroke="#6d4a3a" strokeWidth="3.6" strokeLinecap="round" />
-          <ellipse cx="18" cy="18" rx="7" ry="4.5" fill="#7c945c" />
-          <ellipse cx="28" cy="16" rx="7.5" ry="5" fill="#95ad73" />
-          <ellipse cx="23" cy="13" rx="6" ry="4" fill="#a6bd84" />
-        </>
-      ) : plantType === 'sunflower' ? (
-        <>
-          <path d="M24 29V18" stroke="#7d8c5d" strokeWidth="2.6" strokeLinecap="round" />
-          <circle cx="24" cy="14" r="8" fill="#f2c94c" />
-          <circle cx="24" cy="14" r="4" fill="#5c3823" />
-        </>
-      ) : plantType === 'tulip' ? (
-        <>
-          <path d="M24 29V19" stroke="#6b8550" strokeWidth="2.6" strokeLinecap="round" />
-          <path d="M18 14c0 4.5 2.5 7 6 7s6-2.5 6-7c0-2-1.5-4-2-4l-2 2.5L24 9l-2 3.5L20 10c-.5 0-2 2-2 4z" fill="#d97b86" />
+          <rect x="7" y="7" width="2" height="3" fill={p.stem} />
+          <rect x="6" y="6" width="2" height="2" fill={p.stem} />
+          <rect x="4" y="3" width="6" height="3" fill={p.main} />
+          <rect x="8" y="4" width="4" height="2" fill={p.hi} />
         </>
       ) : (
         <>
-          <path d="M24 29V18" stroke="#7d8c5d" strokeWidth="2.6" strokeLinecap="round" />
-          <circle cx="24" cy="11" r="4" fill="#deb3b3" />
-          <circle cx="19" cy="15" r="4" fill="#deb3b3" />
-          <circle cx="29" cy="15" r="4" fill="#deb3b3" />
-          <circle cx="21" cy="19" r="3.6" fill="#edd0d0" />
-          <circle cx="27" cy="19" r="3.6" fill="#edd0d0" />
-          <circle cx="24" cy="15.5" r="2.8" fill="#f2c94c" />
+          <rect x="7" y="6" width="2" height="4" fill={p.stem} />
+          <rect x="5" y="7" width="2" height="2" fill={p.stem} />
+          <rect x="9" y="8" width="2" height="2" fill={p.stem} />
+          <rect x="5" y="2" width="6" height="5" fill={p.main} />
+          <rect x="6" y="3" width="4" height="3" fill={p.hi} />
+          <rect x="7" y="4" width="2" height="2" fill="#f2c94c" />
         </>
       )}
     </svg>
