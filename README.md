@@ -4,27 +4,27 @@ A tiny, calm, shared pixel-art garden for two people. Each person waters the sam
 
 ## Features
 
-- **No accounts or passwords**: Uses Supabase Anonymous Auth + `localStorage`, plus a personal `"Save my garden"` recovery code (`PLN-XXXX-XXXX`) so either person can return even after clearing browser storage.
-- **Exactly 2 people per garden**: Person A picks one of 5 seeds (`cherry_blossom`, `sunflower`, `tulip`, `cactus`, `bonsai`) and shares `/join/CODE` via the Web Share API (with clipboard copy fallback). A third visitor is blocked from joining or reading.
-- **Once-per-local-day watering**: Enforced in both the UI and Postgres (`UNIQUE (member_id, local_date)`).
+- **No accounts or passwords**: Works out of the box with **Upstash Redis** (`/api/pollen` + browser token in `localStorage`) or **Supabase Anonymous Auth**, plus a personal `"Save my garden"` recovery code (`PLN-XXXX-XXXX`) so either person can return even after clearing browser storage.
+- **Welcoming onboarding for two**: Greets first-time visitors on a warm welcome screen, lets Person A enter their name and pick one of 5 seeds (`cherry_blossom`, `sunflower`, `tulip`, `cactus`, `bonsai`), and shares a short `/join/CODE` invite link via the Web Share API (with clipboard copy fallback). A third visitor is blocked from joining or reading.
+- **Once-per-local-day watering**: Enforced in the UI and server-side (in Upstash Redis inside `/api/pollen`, or Postgres `UNIQUE (member_id, local_date)` in Supabase).
   - `+1` growth point when at least one person waters that day.
   - `+2` total when both water (`Double Water Bloom` with golden pollen sparkles and chime).
 - **Kind growth rules**: Stages at `0` (Seed), `3` (Sprout), `8` (Small Plant), `15` (Bud), `25` (Bloom), `40` (Full Bloom), plus new flowering variants every `+15` points after 40. Plants look thirsty after 3 unwatered days and wilted after 7, never die, and perk right back up when watered.
 - **Shared streak & keepsake decorations**: Streak milestones at `7` (Butterfly & Bee), `14` (Cedar Bench & Lantern), and `30` days (Pebble Pond & Night Fireflies).
-- **Live sync & small connections**: Real-time watering updates, tap-the-plant tiny notes (max 80 chars, last 20 in Garden Log), rate-limited `"Sparkle"` (thinking of you) bursts, and a daily prompt.
-- **Privacy-first local weather sky**: Optional `LOCAL SKY` toggle uses browser geolocation rounded to 1 decimal place (`~11 km`) with the keyless [Open-Meteo](https://open-meteo.com/) API to show clear, cloudy, mist, rain, storm, or snow pixel weather in memory only; nothing about your location or weather is ever saved.
-- **Web Audio API sound effects**: Gentle procedural sounds (water trickle, chimes, rustle, partner bell) and optional nature ambient layer, muted/unmuted anytime and respecting `prefers-reduced-motion`.
+- **Live sync & small connections**: Live state updates, tap-the-plant tiny notes (max 80 chars, last 20 in Garden Log, displayed on the wooden meadow sign when present), rate-limited `"Thinking of you"` sparkles, and a 60-question daily prompt pool rotating by day of year.
+- **Privacy-first local weather sky**: Optional `LOCAL SKY` / local weather backdrop toggle uses browser geolocation rounded to 1 decimal place (`~11 km`) with the keyless [Open-Meteo](https://open-meteo.com/) API to render clear, cloudy, mist, rain, storm, or snow pixel weather in memory only; nothing about your location or weather is ever saved.
+- **Web Audio API sound effects**: Gentle procedural sounds (water trickle, chimes, rustle, partner bell) and optional nature breeze ambient layer, muted/unmuted anytime and respecting `prefers-reduced-motion`.
 - **Extras**: Downloadable pixel garden postcard PNG and opt-in daily browser reminder.
 
 ## Folder Structure
 
 ```text
 pollen/
-├── index.html
+├── index.html                  # Loads Silkscreen pixel font & custom pixel flower favicon
 ├── package.json
 ├── vite.config.js
 ├── vercel.json                 # SPA rewrite (keeps /api/pollen intact and routes /join/CODE)
-├── .env.example
+├── .env.example                # Optional env template for Supabase (Option B)
 ├── api/
 │   └── pollen.js               # Vercel Serverless Function for Upstash Redis (zero SQL option)
 ├── public/
@@ -35,27 +35,28 @@ pollen/
     ├── App.jsx
     ├── main.jsx
     ├── styles/
-    │   └── global.css          # CSS variables palette, responsive mobile-first layout
+    │   └── global.css          # Silkscreen pixel styling, palette variables, mobile-first layout
     ├── data/
     │   ├── plants.js           # Plant configs, stages, health rules (+ guide to add plants)
     │   ├── decorations.js      # Streak milestone keepsakes (+ guide to add decorations)
-    │   └── prompts.js          # Curated daily gentle questions
+    │   └── prompts.js          # 60 curated gentle daily questions rotating by day of year
     ├── lib/
     │   ├── backend.js          # Auto-selects Upstash Redis (/api/pollen), Supabase, or local fallback
     │   ├── redisBackend.js     # Client adapter for /api/pollen (Upstash Redis)
     │   ├── supabaseClient.js   # Supabase Anonymous Auth, RPCs, and Realtime subscriptions
     │   ├── localBackend.js     # LocalStorage + BroadcastChannel fallback when no cloud backend is set
-    │   ├── sound.js            # Web Audio API synth SFX & nature ambient
+    │   ├── weather.js          # Privacy-first Open-Meteo weather fetcher (coarse location, in-memory only)
+    │   ├── sound.js            # Web Audio API synth SFX & nature breeze ambient layer
     │   ├── shareCard.js        # Offscreen pixel postcard PNG generator
     │   └── time.js             # Local date, time-of-day sky, relative time formatting
     └── components/
-        ├── GardenCanvas.jsx    # 160x128 pixel-art renderer (dawn/day/dusk/night, plants, decorations)
+        ├── GardenCanvas.jsx    # 160x128 pixel-art renderer (dawn/day/dusk/night, weather, plants, keepsakes)
         ├── GardenLog.jsx       # Daily prompt, last 20 notes, milestone tracker
-        ├── GardenView.jsx      # Main responsive workspace + bottom thumb dock / side panel
+        ├── GardenView.jsx      # Calm mobile HUD, bottom thumb dock, desktop log & controls
         ├── NoteModal.jsx       # Tap-the-plant tiny note composer
-        ├── Onboarding.jsx      # Create garden, /join/CODE flow, save-code recovery
+        ├── Onboarding.jsx      # Two-step welcome -> seed picker flow, /join/CODE, save-code recovery
         ├── PixelIcons.jsx      # Crisp inline SVG pixel icons
-        └── SaveModal.jsx       # Recovery code, invite link, postcard download, reminder toggle
+        └── SaveModal.jsx       # Keepsake settings modal: recovery code, invite, postcard, breeze, local sky
 ```
 
 ---
@@ -96,10 +97,10 @@ pollen/
 1. Push this repository to GitHub (or GitLab/Bitbucket).
 2. Go to [vercel.com/new](https://vercel.com/new) and import the repository.
 3. Framework preset: **Vite** (Build command: `npm run build`, Output directory: `dist`).
-4. Add the two **Environment Variables**:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-5. Click **Deploy**. The included `vercel.json` rewrites `/join/CODE` routes to `index.html` cleanly.
+4. Connect a backend:
+   - **If using Upstash Redis (Option A, recommended)**: Connect **Upstash Redis** from Vercel **Storage / Integrations / Marketplace** so `KV_REST_API_URL` & `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` & `UPSTASH_REDIS_REST_TOKEN`) are added automatically, then click **Redeploy**.
+   - **If using Supabase (Option B)**: Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` under **Project Settings -> Environment Variables**, then click **Deploy** / **Redeploy**.
+5. The included `vercel.json` routes `/api/pollen` to `api/pollen.js` and rewrites `/join/CODE` routes to `index.html` cleanly.
 
 ---
 
@@ -107,13 +108,12 @@ pollen/
 
 ```bash
 npm install
-cp .env.example .env   # Optional: add your Supabase URL & anon key
 npm run dev
 ```
 
-If `.env` is not configured, Pollen runs in **local preview mode** using `localStorage` and `BroadcastChannel` so you can still test two-tab watering, invite links, and 3rd-person blocking locally on `localhost`.
+Without cloud environment variables (or when running plain `npm run dev` without `vercel dev`), Pollen runs in **local preview mode** using `localStorage` and `BroadcastChannel` so you can still test two-tab watering, invite links, and 3rd-person blocking locally on `localhost`. To test against Supabase locally, copy `.env.example` to `.env` and add `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY`.
 
 ## Extending Plants & Decorations
 
-- **New plants**: Add your plant config in `src/data/plants.js`, allow its key in the `gardens.plant_type` check constraint in `supabase/schema.sql`, and add its pixel sprite branch inside `drawPlant()` in `src/components/GardenCanvas.jsx`.
+- **New plants**: Add your plant config in `src/data/plants.js`, allow its key in `ALLOWED_PLANTS` in `api/pollen.js` (and in the `gardens.plant_type` check constraint in `supabase/schema.sql` if using Supabase), and add its pixel sprite branch inside `drawPlant()` in `src/components/GardenCanvas.jsx`.
 - **New decorations**: Add your decoration in `src/data/decorations.js` and draw it inside `drawDecorations()` in `src/components/GardenCanvas.jsx`.
