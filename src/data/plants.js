@@ -167,14 +167,14 @@ export function getPlantHealth(lastWateredAt) {
     return {
       status: 'wilted',
       daysDry,
-      message: 'Resting quietly — a single drop perks it right back up.',
+      message: 'Resting quietly, a single drop perks it right back up.',
     };
   }
   if (daysDry >= 3) {
     return {
       status: 'thirsty',
       daysDry,
-      message: 'Looking a little thirsty — ready for a gentle drink.',
+      message: 'Looking a little thirsty, ready for a gentle drink.',
     };
   }
   return { status: 'healthy', daysDry, message: null };

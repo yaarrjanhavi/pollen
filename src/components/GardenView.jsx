@@ -346,7 +346,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
     } catch (err) {
       const msg = String(err?.message || '');
       if (msg.includes('GEOLOCATION_DENIED')) {
-        showToast('Location permission off — using local time sky.');
+        showToast('Location permission off, using local time sky.');
       } else {
         showToast('Could not read local weather right now.');
       }

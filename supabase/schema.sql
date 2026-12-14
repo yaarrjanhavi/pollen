@@ -1,5 +1,5 @@
 -- ============================================================================
--- Pollen — Shared Pixel-Art Garden for Two
+-- Pollen: Shared Pixel-Art Garden for Two
 -- Supabase Postgres Schema, Row Level Security (RLS), RPCs, and Realtime
 --
 -- Run this entire script in your Supabase project's SQL Editor.
