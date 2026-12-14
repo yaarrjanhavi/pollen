@@ -21,6 +21,8 @@ import GardenLog from './GardenLog';
 import NoteModal from './NoteModal';
 import {
   CheckIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
   CloseIcon,
   KeyIcon,
   LeafIcon,
@@ -58,6 +60,7 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
   const [showNoteModal, setShowNoteModal] = useState(false);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [showLogSheet, setShowLogSheet] = useState(false);
+  const [dockHidden, setDockHidden] = useState(false);
 
   const canvasRef = useRef(null);
   const subRef = useRef(null);
@@ -730,32 +733,66 @@ export default function GardenView({ gardenId, initialNotice, onLeaveGarden }) {
       </div>
 
       {/* Bottom Dock (Docked sheet on mobile, floating wide bar on desktop) */}
-      <section className="bottom-control-dock" aria-label="Watering controls and partner status">
-        <div className="dock-partners-col">{renderPartnerRows()}</div>
-        <div className="dock-water-col">{renderWaterButton(true)}</div>
-        <div className="dock-secondary-col">
-          <button
-            type="button"
-            className="btn-ghost sample-sec-btn"
-            onClick={() => {
-              sound.unlock();
-              sound.playBlip();
-              setShowNoteModal(true);
-            }}
-          >
-            LEAVE A NOTE
-          </button>
-          <button
-            type="button"
-            className="btn-pink sample-sec-btn"
-            onClick={handleThinkingOfYou}
-            disabled={pingsLeft <= 0 || pingBusy}
-            title={`Send a warm sparkle (${pingsLeft} left today)`}
-          >
-            THINKING OF YOU ({pingsLeft})
-          </button>
+      <div className={`dock-tray ${dockHidden ? 'collapsed' : ''}`}>
+        <div className="dock-tray-inner">
+          <section className="bottom-control-dock" aria-label="Watering controls and partner status">
+            <button
+              type="button"
+              className="dock-slide-tab"
+              onClick={() => {
+                sound.unlock();
+                sound.playBlip();
+                setDockHidden(true);
+              }}
+              aria-label="Slide card down for a clear view of the tree"
+              title="Slide card down"
+            >
+              <ChevronDownIcon size={14} />
+              <span>HIDE</span>
+            </button>
+            <div className="dock-partners-col">{renderPartnerRows()}</div>
+            <div className="dock-water-col">{renderWaterButton(true)}</div>
+            <div className="dock-secondary-col">
+              <button
+                type="button"
+                className="btn-ghost sample-sec-btn"
+                onClick={() => {
+                  sound.unlock();
+                  sound.playBlip();
+                  setShowNoteModal(true);
+                }}
+              >
+                LEAVE A NOTE
+              </button>
+              <button
+                type="button"
+                className="btn-pink sample-sec-btn"
+                onClick={handleThinkingOfYou}
+                disabled={pingsLeft <= 0 || pingBusy}
+                title={`Send a warm sparkle (${pingsLeft} left today)`}
+              >
+                THINKING OF YOU ({pingsLeft})
+              </button>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
+
+      {dockHidden && (
+        <button
+          type="button"
+          className="dock-show-pill"
+          onClick={() => {
+            sound.unlock();
+            sound.playBlip();
+            setDockHidden(false);
+          }}
+          aria-label="Slide garden card back up"
+        >
+          <ChevronUpIcon size={14} />
+          <span>SHOW</span>
+        </button>
+      )}
 
       {/* Slide-up / Full Log & Keepsakes Sheet */}
       {showLogSheet && (

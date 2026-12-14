@@ -477,10 +477,10 @@ button:disabled {
 .wooden-sign-card {
   position: absolute;
   left: 14px;
-  bottom: 12px;
-  width: calc(100% - 184px);
+  bottom: 34px;
+  width: calc(100% - 150px);
   min-width: 132px;
-  max-width: 210px;
+  max-width: 204px;
   z-index: 4;
   flex-direction: column;
   align-items: flex-start;
@@ -529,6 +529,32 @@ button:disabled {
 }
 
 /* Bottom control dock (Mobile anchored sheet matching sample HTML) */
+.dock-tray {
+  position: relative;
+  z-index: 6;
+  display: grid;
+  grid-template-rows: 1fr;
+  width: 100%;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dock-tray-inner {
+  min-height: 0;
+  overflow: visible;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dock-tray.collapsed {
+  grid-template-rows: 0fr;
+  pointer-events: none;
+}
+
+.dock-tray.collapsed .dock-tray-inner {
+  overflow: hidden;
+  transform: translateY(100%);
+}
+
 .bottom-control-dock {
   position: relative;
   z-index: 6;
@@ -539,6 +565,55 @@ button:disabled {
   flex-direction: column;
   gap: 8px;
   width: 100%;
+}
+
+.dock-slide-tab {
+  position: absolute;
+  left: 50%;
+  top: -26px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 12px;
+  background: var(--sand);
+  color: var(--burgundy);
+  border: 3px solid var(--burgundy);
+  border-bottom: none;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.dock-slide-tab::after {
+  content: '';
+  position: absolute;
+  inset: -14px -8px 0;
+}
+
+.dock-show-pill {
+  position: fixed;
+  right: 14px;
+  left: auto;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: none;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  background: var(--sand);
+  color: var(--burgundy);
+  border: 3px solid var(--burgundy);
+  box-shadow: 4px 4px 0 var(--burgundy-shadow);
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .partner-rows-stack {
@@ -949,12 +1024,33 @@ button:disabled {
   }
 
   /* Bottom-center floating dock matching sample HTML */
-  .bottom-control-dock {
+  .dock-tray {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
     bottom: 24px;
     width: min(860px, calc(100% - 48px));
+    display: block;
+    z-index: 6;
+  }
+
+  .dock-tray-inner {
+    overflow: visible;
+  }
+
+  .dock-tray.collapsed {
+    transform: translate(-50%, calc(100% + 68px));
+    pointer-events: none;
+  }
+
+  .dock-tray.collapsed .dock-tray-inner {
+    overflow: visible;
+    transform: none;
+  }
+
+  .bottom-control-dock {
+    position: relative;
+    width: 100%;
     background: var(--sand);
     border: 3px solid var(--burgundy);
     box-shadow: 6px 6px 0 var(--burgundy-shadow);
@@ -962,6 +1058,14 @@ button:disabled {
     flex-direction: row;
     align-items: center;
     gap: 16px;
+  }
+
+  .dock-show-pill {
+    position: absolute;
+    left: 50%;
+    right: auto;
+    bottom: 20px;
+    transform: translateX(-50%);
   }
 
   .dock-partners-col {

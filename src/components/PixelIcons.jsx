@@ -232,6 +232,30 @@ export function WeatherIcon({ condition = 'clear', size = 14, className = '' }) 
   );
 }
 
+export function ChevronDownIcon({ size = 14, className = '' }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 14 14" fill="currentColor" className={className} {...baseProps}>
+      <rect x="2" y="4" width="2" height="2" />
+      <rect x="4" y="6" width="2" height="2" />
+      <rect x="6" y="8" width="2" height="2" />
+      <rect x="8" y="6" width="2" height="2" />
+      <rect x="10" y="4" width="2" height="2" />
+    </svg>
+  );
+}
+
+export function ChevronUpIcon({ size = 14, className = '' }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 14 14" fill="currentColor" className={className} {...baseProps}>
+      <rect x="2" y="8" width="2" height="2" />
+      <rect x="4" y="6" width="2" height="2" />
+      <rect x="6" y="4" width="2" height="2" />
+      <rect x="8" y="6" width="2" height="2" />
+      <rect x="10" y="8" width="2" height="2" />
+    </svg>
+  );
+}
+
 export function SeedPreviewSprite({ plantType, size = 40 }) {
   const palettes = {
     cherry_blossom: { pot: '#9b6b56', main: '#deb3b3', hi: '#fff0f3', stem: '#5c5530' },
